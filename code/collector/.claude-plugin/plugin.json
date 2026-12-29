@@ -1,0 +1,5 @@
+{
+  "name": "collector",
+  "version": "1.0.0",
+  "description": "Writes the English texts that Claude Code hands to a mod to a JSON file. Changes nothing on the screen."
+}

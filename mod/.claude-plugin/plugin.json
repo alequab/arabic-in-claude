@@ -1,0 +1,19 @@
+{
+  "name": "arabic-ui",
+  "version": "0.1.0",
+  "description": "واجهة Claude Code بالعربية · Claude Code's interface in Arabic",
+  "author": {
+    "name": "alequab",
+    "url": "https://github.com/alequab"
+  },
+  "homepage": "https://github.com/alequab/arabic-in-claude",
+  "repository": "https://github.com/alequab/arabic-in-claude",
+  "license": "MIT",
+  "keywords": [
+    "arabic",
+    "rtl",
+    "localization",
+    "interface"
+  ],
+  "types": "./types/index.d.ts"
+}

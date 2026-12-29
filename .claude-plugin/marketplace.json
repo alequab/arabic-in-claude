@@ -1,0 +1,14 @@
+{
+  "name": "arabic-in-claude",
+  "description": "إضافات عربية لبرنامج Claude Code · Arabic mods for Claude Code",
+  "owner": {
+    "name": "alequab"
+  },
+  "plugins": [
+    {
+      "name": "arabic-ui",
+      "source": "./mod",
+      "description": "واجهة Claude Code بالعربية · Claude Code's interface in Arabic"
+    }
+  ]
+}

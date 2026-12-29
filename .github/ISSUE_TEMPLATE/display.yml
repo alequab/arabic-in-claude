@@ -1,0 +1,33 @@
+name: "عرض خاطئ · Wrong display"
+description: "نص عربي يظهر مقلوبًا أو مقطوعًا · Arabic text that shows reversed or cut"
+labels: ["display"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        <p dir="rtl">اكتب بالعربية أو بالإنجليزية. · Write in Arabic or English.</p>
+  - type: dropdown
+    id: where
+    attributes:
+      label: "أين رأيته؟ · Where did you see it?"
+      options:
+        - "الطرفية · Terminal"
+        - "تطبيق سطح المكتب · Desktop app"
+        - "VS Code"
+        - "غير ذلك · Other"
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: "النظام والطرفية ورقم الإصدار · System, terminal and version"
+      description: "رقم الإصدار من claude --version‏ · The version from claude --version"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: "ما الخلل الذي تراه؟ · What shows wrong?"
+      description: "النص، وما ظهر، ولقطة شاشة إن أمكن · The text, what showed, and a screenshot if you can"
+    validations:
+      required: true

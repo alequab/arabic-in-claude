@@ -1,0 +1,27 @@
+name: "نص · Text"
+description: "نص عربي أصح، أو نص بقي بالإنجليزية · A better Arabic text, or a text still in English"
+labels: ["text"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        <p dir="rtl">اكتب بالعربية أو بالإنجليزية. · Write in Arabic or English.</p>
+  - type: input
+    id: shown
+    attributes:
+      label: "النص كما ظهر · The text as it shows"
+    validations:
+      required: true
+  - type: input
+    id: suggested
+    attributes:
+      label: "النص الذي تقترحه · The text you suggest"
+    validations:
+      required: false
+  - type: textarea
+    id: why
+    attributes:
+      label: "أين رأيته؟ ولماذا التغيير؟ · Where did you see it, and why change it?"
+      description: "اسم الأمر أو اللوحة، ومصدر الكلمة إن وُجد · The command or panel, and the source of the word if there is one"
+    validations:
+      required: true
