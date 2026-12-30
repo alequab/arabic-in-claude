@@ -3,6 +3,11 @@ export type Section = 'commands' | 'words' | 'language'
 
 declare module 'claude-code' {
   interface PluginState {
-    'arabic-ui': { section: Shaped<Section>; second: Shaped<number>; opened: Shaped<string[]> }
+    'arabic-ui': {
+      section: Shaped<Section>
+      opened: Shaped<string[]>
+      debugFilter: Shaped<'missing' | 'all'>
+      debugChanges: Shaped<number>
+    }
   }
 }

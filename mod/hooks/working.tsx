@@ -1,17 +1,13 @@
-import { atom, read, update } from 'claude-code'
-import type { EngineInterface, On, Timer } from 'claude-code'
+import type { On } from 'claude-code'
 
-import { finder, inParts } from './phrase'
+import { fromRight } from './direction'
+import { counted, finder, inParts, own } from './phrase'
+import { note } from './seen'
 import { spinner } from './strings/phrases'
-import { steps } from './strings/steps'
-import { timeSpan } from './time'
-import { sentence } from './words'
+import { deeds, deedsOn, running, steps, times } from './strings/steps'
+import { failures } from './strings/tools'
 
 const LONGEST_NAME = 48
-
-/** The app's words while no step runs. */
-const WORKING = 'Working'
-const THINKING = 'Thinking'
 
 const spinnerText = finder(spinner)
 
@@ -31,83 +27,58 @@ export const stepOf = (word: string): Step | undefined => {
   return undefined
 }
 
-/** Counts the seconds of a turn, so that the line is drawn again each second. Nothing else reads it. */
-const second = atom({ plugin: 'arabic-ui', key: 'second' } as const, 0, { shape: 'second-1' })
+const deedText = finder(deeds)
 
-/** Three dots that go round, in the place of the app's own. They move by themselves, and stand still for whoever asked for that. */
-const DOTS = [
-  '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="#d97757"><style>',
-  '@keyframes turn{to{transform:rotate(360deg)}}@keyframes beat{50%{opacity:.35}}',
-  'g{transform-origin:8px 8px;animation:turn 2.4s linear infinite}circle{animation:beat 1.2s ease-in-out infinite}',
-  'circle:nth-child(2){animation-delay:-.4s}circle:nth-child(3){animation-delay:-.8s}',
-  '@media (prefers-reduced-motion:reduce){g,circle{animation:none}}</style>',
-  '<g><circle cx="8" cy="3.2" r="1.8"/><circle cx="12.2" cy="10.4" r="1.8"/><circle cx="3.8" cy="10.4" r="1.8"/></g></svg>',
-].join('')
+/** A part that names something, how often or for what: `used claude-in-chrome 2 times`, `used github: get issue`. */
+const NAMED = /^(used|tried to use|ran skill|read|edited|created) (\S+?)(?: (\d+) times|: (.+)| and (\S+))?$/
 
-/** When the turn that runs now started, for a session that the desktop app shows. */
-let startedAt: number | undefined
-let timer: Timer | undefined
-let drawnAt = 0
+/** What a file is called. `Read everything` is Claude's own description of a command, and stays as it is. */
+const FILE = /[./\\]|^[A-Z][A-Z_-]+$/
+const ABOUT_FILES = new Set(['read', 'edited', 'created'])
 
-/** Draws the line again each second. While nobody looks at it the app does not ask for it, and the counting rests. */
-async function tick($: EngineInterface) {
-  drawnAt = await $.clock.now()
-  timer ??= $.clock.every(1000, async () => {
-    if ((await $.clock.now()) - drawnAt > 5_000) rest()
-    else await update($, second, n => n + 1)
-  })
+/** One part of a sum of steps in Arabic, or nothing when the mod does not know it. */
+const partOf = (part: string): string | undefined => {
+  const [verb = '', ...rest] = part.split(' ')
+  const name = verb.toLowerCase()
+  const said = [own(running, name) ?? name, ...rest].join(' ')
+  const known = deedText(said)
+  if (known !== undefined) return known
+  const [, deed = '', thing = '', often, tool, other] = NAMED.exec(said) ?? []
+  const ar = own(deedsOn, deed)
+  if (ar === undefined || (ABOUT_FILES.has(deed) && !FILE.test(thing))) return undefined
+  if (often !== undefined) return `${ar} ${thing} ${counted(times, Number(often))}`
+  if (tool !== undefined) return `${ar} ${thing}: ${tool}`
+
+  return other === undefined ? `${ar} ${thing}` : `${ar} ${thing} و${other}`
 }
 
-const rest = () => {
-  timer?.cancel()
-  timer = undefined
-}
+/** A sum of steps such as `Ran 2 commands, searched code` in Arabic, or nothing when the mod does not know one of its parts. */
+export const summaryOf = (text: string): string | undefined => {
+  const [, done = text, some, one] = /^(.*?)(?: \((\d+) failed\)|, (\d+) failed)$/.exec(text) ?? []
+  const parts = done.split(', ').map(partOf)
+  if (parts.includes(undefined)) return undefined
+  const failed = Number(some ?? one ?? 0)
 
-export const stopCounting = () => {
-  rest()
-  startedAt = undefined
-}
-
-/**
- * Claude Code takes one hook for the start and one for the end of a turn, so `screen.tsx` calls these two. It follows `$`
- * into another file only through a declared function.
- */
-export async function startCounting($: EngineInterface) {
-  if ((await $.session.surfaces()).includes('desktop')) startedAt = await $.clock.now()
+  return [...parts, ...(failed > 0 ? [counted(failures, failed)] : [])].join('، ')
 }
 
 /**
- * The line at the end of the conversation in the desktop app that says what Claude is doing. The app draws the step and the
- * time in one place, which the mod takes over whole. The `6.8K tokens · Thinking` after them is another place, and no mod
- * reaches it, so nothing of it is said twice here.
+ * The line at the end of the conversation in the desktop app that says what Claude is doing. The app draws it whole: Claude's
+ * own icon, the words, the time and the tokens. The mod gives it the words in Arabic and nothing else, since no mod can draw
+ * that icon, and the time and the tokens come from the app (`42s · 3.8K tokens`).
  */
 export const working = (on: On) => {
   on('ui.render', { component: 'Spinner', surface: 'desktop' }, async ($, e, next) => {
-    const { word, message, mode } = e.props
+    const { word, message } = e.props
     const said = message === null ? undefined : inParts(message, spinnerText)
-    const step = message === null ? stepOf(word) : said === undefined ? undefined : { ar: said }
-    if (startedAt === undefined) {
-      if (step === undefined) return next(e)
-      // The app lays its line out from the left, so the name comes first in the text: a reader from the right then meets the
-      // Arabic, and the name after it. Dots after Arabic would land at its start.
-      const text = step.name === undefined ? step.ar : `${step.name} ${step.ar}`
+    const step = message === null ? stepOf(word) : undefined
+    const summary = message === null && step === undefined ? summaryOf(word) : undefined
+    const arabic = said ?? summary ?? (step && [step.ar, step.name].filter(Boolean).join(' '))
+    note('Spinner', message ?? word, arabic)
+    if (arabic === undefined) return next(e)
+    // The app lays its line out from the left. The marks turn an Arabic text with names or numbers in it around.
+    const text = fromRight(arabic)
 
-      return next({ ...e, props: { ...e.props, ...(message === null ? { word: text } : { message: text }), suffix: '' } })
-    }
-    const { Box, Svg, Text } = $.ui.resolve(e)
-    await read($, second)
-    await tick($)
-    const isResting = message === null && word === WORKING && mode === 'thinking'
-    const named = isResting ? stepOf(THINKING) : step
-    const doing = named === undefined ? (message ?? word) : [named.ar, named.name].filter(Boolean).join(' ')
-
-    return (
-      <Box flexDirection="row-reverse" justifyContent="flex-end" alignItems="center" columnGap="sm">
-        <Box flexShrink={0}>
-          <Svg source={DOTS} alt={stepOf(WORKING)?.ar ?? WORKING} width={16} height={16} />
-        </Box>
-        {sentence({ Box, Text }, `${doing} · ${timeSpan(drawnAt - startedAt)}`, { dimColor: true })}
-      </Box>
-    )
+    return next({ ...e, props: { ...e.props, ...(message === null ? { word: text } : { message: text }), suffix: '' } })
   })
 }

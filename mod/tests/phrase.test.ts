@@ -66,6 +66,17 @@ describe('phrase', () => {
     expect(inParts(' Auto mode enabled ', find)).toBe(' فُعّل الوضع التلقائي ')
   })
 
+  test('a part that changes does not take in the next part of the line', async () => {
+    const retry = finder([
+      { en: 'Retrying in {time}', ar: 'تُعاد المحاولة بعد {time}' },
+      { en: 'attempt {n}/{n2}', ar: 'المحاولة {n} من {n2}' },
+      { en: 'Too long · it failed: {reason}', ar: 'أطول من الحد · فشل: {reason}' },
+    ])
+
+    expect(inParts('Retrying in 5s · attempt 2/10', retry)).toBe('تُعاد المحاولة بعد 5s · المحاولة 2 من 10')
+    expect(inParts('Too long · it failed: no answer · 529', retry)).toBe('أطول من الحد · فشل: no answer · 529')
+  })
+
   test('printed lines keep their indent and the lines with no Arabic', async () => {
     expect(inLines('Title\n  Auto mode enabled\n\nend', find)).toBe('Title\n  فُعّل الوضع التلقائي\n\nend')
     expect(inLines('Title\nend', find)).toBeUndefined()

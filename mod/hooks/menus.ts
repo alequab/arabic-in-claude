@@ -1,6 +1,7 @@
 import type { On, Origin, UiTipCandidate } from 'claude-code'
 
 import { finder, own } from './phrase'
+import { note } from './seen'
 import { commandPhrases, commands } from './strings/commands'
 import { config } from './strings/config'
 import { tips } from './strings/tips'
@@ -50,10 +51,15 @@ export const menus = (on: On) => {
 
   on('command.describe', ($, e, next) => {
     const words = isBuiltIn(e.provider) ? own(commands, e.command) : undefined
-    if (words === undefined) return next(e)
+    if (words === undefined) {
+      if (isBuiltIn(e.provider)) note('command.describe', `/${e.command} ${e.description}`, undefined)
+
+      return next(e)
+    }
     const stateful = finder(own(commandPhrases, e.command) ?? [])
     const arabic = stateful(e.description) ?? words.description
     said.set(e.command, { english: e.description, arabic })
+    note('command.describe', `/${e.command} ${e.description}`, arabic)
 
     return next({ ...e, description: arabic, argumentHint: words.hint ?? e.argumentHint })
   })
@@ -64,6 +70,7 @@ export const menus = (on: On) => {
 
   on('config.describe', ($, e, next) => {
     const arabic = isBuiltIn(e.provider) ? own(config, e.key) : undefined
+    if (isBuiltIn(e.provider)) note('config.describe', `${e.key}: ${e.label}`, arabic?.label)
 
     return next(arabic === undefined ? e : { ...e, ...arabic })
   })
@@ -77,6 +84,7 @@ export const menus = (on: On) => {
     const picked = await next({ ...e, candidates })
     const isOwn = candidates.some(tip => tip.id === picked.id && isTheirs(tip))
     const text = picked.id === null || isOwn ? undefined : tipText(picked.id)
+    if (picked.id !== null && !isOwn) note('ui.tip', picked.id, text)
     if (picked.id === null || text === undefined) return picked
     await $.store.set(SHOWN_TIPS, rested.length > 0 ? [...shown, picked.id] : [picked.id])
 

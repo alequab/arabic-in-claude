@@ -35,12 +35,14 @@ const isNumber = (name: string) => /^n\d*$/.test(name)
 
 const readerOf = (phrase: Phrase): Reader => {
   const names: string[] = []
+  // In `Retrying in 5s · attempt 2/10` each part is read by itself, so the time must not take in the next part.
+  const anything = phrase.en.includes(' · ') ? '([^\\n]+?)' : '((?:(?! · )[^\\n])+?)'
   let source = ''
   let end = 0
   for (const hole of phrase.en.matchAll(HOLE)) {
     const name = hole[1] ?? ''
     source += escaped(phrase.en.slice(end, hole.index))
-    source += isNumber(name) ? '(\\d[\\d,]*)' : '([^\\n]+?)'
+    source += isNumber(name) ? '(\\d[\\d,]*)' : anything
     names.push(name)
     end = hole.index + hole[0].length
   }

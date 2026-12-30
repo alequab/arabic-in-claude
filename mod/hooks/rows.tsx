@@ -2,8 +2,10 @@ import { atom, read, update } from 'claude-code'
 import type { On, RenderPropsOf } from 'claude-code'
 
 import { counted, finder, own } from './phrase'
+import { note } from './seen'
 import { interrupted } from './strings/phrases'
 import { results } from './strings/results'
+import { times } from './strings/steps'
 import { counts, failures, tools } from './strings/tools'
 import { sentence } from './words'
 
@@ -52,6 +54,9 @@ const plainLine = (tool: string, output: unknown): string | undefined => {
 const resultText = (tool: string, line: string): string | undefined =>
   finder([...(own(results, tool) ?? []), ...(own(results, '*') ?? [])])(line)
 
+/** Before the name of an MCP server, for calls that are counted by their server. */
+const SERVER = 'mcp:'
+
 /** What a call did, as a key of `counts`, and the thing it did it to, so that a file read twice counts once. */
 const deedOf = ({ tool, input }: Call): readonly [deed: string, thing: string | undefined] => {
   const { file_path: file } = fieldsOf(input)
@@ -63,8 +68,12 @@ const deedOf = ({ tool, input }: Call): readonly [deed: string, thing: string | 
   if (tool === 'Bash' || tool === 'PowerShell') return ['bash', undefined]
   if (tool === 'WebFetch') return ['fetch', undefined]
   if (tool === 'Agent' || tool === 'Task') return ['agent', undefined]
+  if (tool === 'Skill') return ['skill', undefined]
+  if (tool === 'ToolSearch') return ['load', undefined]
+  if (tool === 'SendMessage') return ['message', undefined]
+  const [, server] = /^mcp__(.+?)__/.exec(tool) ?? []
 
-  return [tool.startsWith('mcp__') ? 'mcp' : 'other', undefined]
+  return [server === undefined ? 'other' : `${SERVER}${server}`, undefined]
 }
 
 /** A finished run of calls in one line, such as «قراءة 3 ملفات · تشغيل أمرين». */
@@ -80,9 +89,11 @@ export const groupLine = (calls: readonly Call[]): string => {
 
   return [...deeds]
     .flatMap(([deed, { things, others }]) => {
+      const n = things.size + others
+      if (deed.startsWith(SERVER)) return [`استعمال ${deed.slice(SERVER.length)}${n === 1 ? '' : ` ${counted(times, n)}`}`]
       const words = own(counts, deed)
 
-      return words === undefined ? [] : [counted(words, things.size + others)]
+      return words === undefined ? [] : [counted(words, n)]
     })
     .join(' · ')
 }
@@ -118,6 +129,7 @@ export const rows = (on: On) => {
   // In the desktop app an Arabic row takes the place of the app's. A press opens it, and then the app draws every step.
   on('ui.render', { component: 'ToolGroup', surface: 'desktop' }, async ($, e, next) => {
     const line = groupLine(e.props.calls)
+    note('ToolGroup', e.props.calls.map(call => call.tool).join(', ') || 'no calls', line || undefined)
     if (line === '' || e.props.isExpanded) return next(e)
     const { Box, Button, Text } = $.ui.resolve(e)
     const id = e.requestId
@@ -160,6 +172,7 @@ export const rows = (on: On) => {
     const { tool, output, isExpanded } = e.props
     const line = isExpanded ? undefined : plainLine(tool, output)
     const arabic = line === undefined ? undefined : resultText(tool, line)
+    if (line !== undefined) note('ToolResult', line, arabic)
     if (arabic === undefined) return next(e)
     const { Box, Text } = $.ui.resolve(e)
 
@@ -175,6 +188,7 @@ export const rows = (on: On) => {
   // The row itself holds names and values, so it stays. The Arabic name of the action comes after it.
   on('ui.render', { component: 'ToolUse' }, async ($, e, next) => {
     const name = nameOf(e.props.tool)
+    note('ToolUse', e.props.tool, name)
     const isTerminal = e.surface === 'terminal'
     if (name === undefined || (isTerminal && (e.viewport?.columns ?? 0) < 100)) return next(e)
     const { Box, Text } = $.ui.resolve(e)

@@ -1,7 +1,8 @@
 import type { EngineInterface, On } from 'claude-code'
 
-import { fromRight } from './direction'
+import { drawn } from './messages'
 import { anyOf, counted, finder, inLines, inParts, own } from './phrase'
+import { note, noteLines } from './seen'
 import { errors } from './strings/errors'
 import { help } from './strings/help'
 import { output } from './strings/output'
@@ -22,7 +23,6 @@ import { consent, tools } from './strings/tools'
 import { anyVerbs, verbs } from './strings/verbs'
 import { timeOfDay, timeSpan } from './time'
 import { sentence } from './words'
-import { startCounting, stopCounting } from './working'
 
 const errorText = finder(errors)
 const hintText = finder(hints)
@@ -73,7 +73,6 @@ export const screen = (on: On) => {
 
   on('turn.start', async ($, e, next) => {
     if (e.agentId === undefined) {
-      await startCounting($)
       let end = () => {}
       const ended = new Promise<void>(resolve => {
         end = resolve
@@ -86,7 +85,6 @@ export const screen = (on: On) => {
 
   on('turn.complete', async ($, e, next) => {
     if (e.agentId === undefined) {
-      stopCounting()
       const at = await $.clock.now()
       const agents = await $.agent.list()
       endings.set(e.durationMs, { at, hasAgents: agents.some(one => one.status === 'running') })
@@ -102,6 +100,7 @@ export const screen = (on: On) => {
     const { word, message, suffix } = e.props
     if (message === null && (await isTheirWord($, word))) return next(e)
     const arabic = message === null ? (spinnerText(word) ?? verbFor(word)?.now) : inParts(message, spinnerText)
+    note('Spinner', message ?? word, arabic)
     if (arabic === undefined) return next(e)
     if (e.surface !== 'terminal') {
       return next({ ...e, props: { ...e.props, ...(message === null ? { word: arabic } : { message: arabic }) } })
@@ -137,6 +136,7 @@ export const screen = (on: On) => {
       return <Text dimColor>✻ بانتظار {what.join(' و')}</Text>
     }
     const verb = verbFor(word)
+    note('TurnDuration', word, verb?.done)
     // The line can be drawn a moment before the turn's end is told.
     if (running !== undefined && !endings.has(durationMs)) await Promise.race([running.ended, $.clock.sleep(500)])
     const ended = endings.get(durationMs)
@@ -152,13 +152,17 @@ export const screen = (on: On) => {
     )
   })
 
-  on('ui.render', { component: 'InfoNotice' }, ($, e, next) =>
-    next({ ...e, props: { ...e.props, text: inParts(e.props.text, noticeText) ?? e.props.text } }),
-  )
+  on('ui.render', { component: 'InfoNotice' }, ($, e, next) => {
+    const text = inParts(e.props.text, noticeText)
+    note('InfoNotice', e.props.text, text)
+
+    return next({ ...e, props: { ...e.props, text: text ?? e.props.text } })
+  })
 
   on('ui.render', { component: 'PromptHint' }, async ($, e, next) => {
     const parts = e.props.hint === '' ? [] : e.props.hint.split(' · ')
     const words = parts.map(hintText)
+    parts.forEach((part, i) => note('PromptHint', part, words[i] ?? pillText(part)))
     const { value: mode = '' } = await $.state.get({ plugin: 'engine', key: 'mode' })
     // The mode's own label stays in front in its colour, which can be a warning. This says it in Arabic.
     const name = own(modeNames, mode)
@@ -173,9 +177,11 @@ export const screen = (on: On) => {
     )
   })
 
-  on('ui.render', { component: 'SessionMode' }, ($, e, next) =>
-    next({ ...e, props: { ...e.props, modes: e.props.modes.map(mode => own(modes, mode) ?? mode) } }),
-  )
+  on('ui.render', { component: 'SessionMode' }, ($, e, next) => {
+    for (const mode of e.props.modes) note('SessionMode', mode, own(modes, mode))
+
+    return next({ ...e, props: { ...e.props, modes: e.props.modes.map(mode => own(modes, mode) ?? mode) } })
+  })
 
   on('ui.render', { component: 'Placeholder' }, ($, e, next) => {
     const { file, sessionId } = e.props
@@ -185,9 +191,12 @@ export const screen = (on: On) => {
     return next(text === undefined ? e : { ...e, props: { ...e.props, text } })
   })
 
-  on('ui.render', { component: 'ToolProgress' }, ($, e, next) =>
-    next({ ...e, props: { ...e.props, hint: progressText(e.props.hint) ?? e.props.hint } }),
-  )
+  on('ui.render', { component: 'ToolProgress' }, ($, e, next) => {
+    const hint = progressText(e.props.hint)
+    note('ToolProgress', e.props.hint, hint)
+
+    return next({ ...e, props: { ...e.props, hint: hint ?? e.props.hint } })
+  })
 
   on('ui.render', { component: 'CommandOutput' }, ($, e, next) => {
     // In the terminal each piece of a row reads by its own first letter, so names and Arabic stand in two columns.
@@ -222,7 +231,9 @@ export const screen = (on: On) => {
     }
     const find = outputText.get(e.props.command) ?? outputText.get('*')
     const words = (find && inLines(e.props.text, find)) ?? e.props.text
-    const text = e.surface === 'terminal' ? words : fromRight(words)
+    // A page of the mod's own is Arabic from the start.
+    if (!/\p{Script=Arabic}/u.test(e.props.text)) noteLines('CommandOutput', e.props.text, words)
+    const text = e.surface === 'terminal' ? words : drawn(words, e.surface)
 
     return next(text === e.props.text ? e : { ...e, props: { ...e.props, text } })
   })
@@ -230,12 +241,26 @@ export const screen = (on: On) => {
   on('ui.render', { component: 'UserMessage', props: { origin: { kind: 'task-notification' } } }, ($, e, next) => {
     // Under the notice of a workflow that failed stand lines that are not Claude Code's words.
     const text = inLines(e.props.text, taskText)
+    noteLines('UserMessage', e.props.text, text ?? e.props.text)
     if (text === undefined) return next(e)
-    // The desktop app puts a label of its own before the text ("Background command completed"), which says the same.
-    if (e.surface === 'desktop' && !e.props.isExpanded && !text.includes('\n')) {
+    // The desktop app puts a label of its own before the text ("Background command completed"), which says the same. It has no
+    // ctrl+o, so every row comes there as `isExpanded`.
+    if (e.surface === 'desktop') {
       const { Box, Text } = $.ui.resolve(e)
 
-      return sentence({ Box, Text }, text, { dimColor: true })
+      return (
+        <Box flexDirection="column">
+          {text.split('\n').map(line =>
+            /\p{Script=Arabic}/u.test(line) ? (
+              <Box flexDirection="row-reverse" justifyContent="flex-end">
+                {sentence({ Box, Text }, line, { dimColor: true })}
+              </Box>
+            ) : (
+              <Text dimColor>{line}</Text>
+            ),
+          )}
+        </Box>
+      )
     }
 
     return next({ ...e, props: { ...e.props, text } })
@@ -251,6 +276,7 @@ export const screen = (on: On) => {
   // Only a whole reply that is one of Claude Code's own error messages: what Claude writes is never touched.
   on('ui.render', { component: 'AssistantMessage', props: { text: anyOf(errors) } }, ($, e, next) => {
     const text = e.props.isSummary ? undefined : errorText(e.props.text.trim())
+    note('AssistantMessage', e.props.text, text)
 
     return next(text === undefined ? e : { ...e, props: { ...e.props, text } })
   })
@@ -258,6 +284,7 @@ export const screen = (on: On) => {
   // The permission prompt itself stays Claude Code's: this only explains, above it, what is being asked.
   on('ui.render', { component: 'Ask' }, async ($, e, next) => {
     const about = own(tools, e.props.tool) ?? (e.props.tool.startsWith('mcp__') ? own(tools, 'mcp') : undefined)
+    note('Ask', e.props.tool, about?.row)
     if (about === undefined) return next(e)
     const { Box, Text } = $.ui.resolve(e)
 

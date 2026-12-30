@@ -29,7 +29,10 @@ describe('rows', () => {
     const read = (file_path: string) => call('Read', { file_path })
 
     expect(groupLine([read('a'), read('b'), read('a'), call('Bash'), call('Bash')])).toBe('قراءة ملفين · تشغيل أمرين')
-    expect(groupLine([call('mcp__x__y'), call('New')])).toMatch(/ · /)
+    expect(groupLine([call('mcp__x__y'), call('New')])).toBe('استعمال x · استعمال أداة أخرى واحدة')
+    expect(groupLine([call('ToolSearch'), call('mcp__claude-in-chrome__computer'), call('mcp__claude-in-chrome__find'), call('Skill')])).toBe(
+      'تحميل الأدوات · استعمال claude-in-chrome مرتين · استعمال مهارة واحدة',
+    )
   })
 
   test('only a finished run of plain calls is drawn in Arabic', async ($, on) => {
@@ -114,7 +117,7 @@ describe('rows', () => {
     const words = (await line.findAll({ type: 'Text' })).map(one => one.text)
 
     // The app lays a text out from the left, so each word stands alone, the first one at the right.
-    expect(words).toEqual(['تشغيل', 'أمر', 'واحد', '·', 'استدعاء', 'أدوات', 'MCP', 'مرتين', '‹'])
+    expect(words).toEqual(['تشغيل', 'أمر', 'واحد', '·', 'استعمال', 'x', 'مرتين', '‹'])
     expect((await line.findAll({ type: 'Box' })).some(box => box.props.flexDirection === 'row-reverse')).toBe(true)
   })
 })

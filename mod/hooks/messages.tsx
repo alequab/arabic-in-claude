@@ -11,7 +11,7 @@ const MARKS = /[\u061c\u200e\u200f\u2066-\u2069]/
 /** A text that holds such marks already was given them on purpose, or by another copy of this mod. */
 const MARKED = /[\u2066-\u2069]/
 
-const drawn = (text: string, surface: string) => (MARKED.test(text) ? text : fromRight(text, surface === 'terminal'))
+export const drawn = (text: string, surface: string): string => (MARKED.test(text) ? text : fromRight(text, surface === 'terminal'))
 
 /**
  * The conversation itself: Claude's replies and the person's own messages read from the right where they are Arabic.
@@ -32,6 +32,10 @@ export const messages = (on: On) => {
     if (text === '') return next(e)
     const { Button } = $.ui.resolve(e)
 
-    return <Button key="copy" label={panel.copy} onPress={press => $.ui.copy({ text, surface: press.surface })} />
+    const copy = async (surface: typeof e.surface) => {
+      if (!(await $.ui.copy({ text, surface })).isCopied) $.ui.toast(panel.notCopied)
+    }
+
+    return <Button key="copy" label={panel.copy} onPress={press => copy(press.surface)} />
   })
 }

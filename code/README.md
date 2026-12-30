@@ -53,6 +53,9 @@ same: it counts the menu's rows in Arabic, runs commands and lists each printed 
 be written without `/`, which Git Bash would turn into a path. Run it with the desktop app's own version: its engine is
 under `Claude-Data\...\claude-code\<version>\`. It can't show how the app paints a row: a person has to look at that.
 
+`--surface web` plays a cloud session on claude.ai/code. No surface joins there, so nothing that a mod draws shows: the tool
+lists the menu, the printed texts and the toasts as Claude Code sends them.
+
 `class App` can be used from another script: `prompt()` gives every row of a turn, `draw()` one drawing, `request()` any
 other question. A wrong question is answered with what a right one looks like.
 
@@ -104,6 +107,6 @@ fingerprints, without the texts.
 
     .tmp\venv\Scripts\python code\same_requests.py [--claude <program>]
 
-It plays one session with the mod and one without it, in the terminal and as the desktop app, and compares every text of
-every request. The mod must not change what Claude reads. Run it after a change to a hook that is not a drawing, and after
+It plays one session with the mod and one without it, in the terminal, as the desktop app and as a cloud session on the
+web, and compares every text of every request. The mod must not change what Claude reads. Run it after a change to a hook that is not a drawing, and after
 a Claude Code update.

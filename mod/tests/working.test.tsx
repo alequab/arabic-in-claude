@@ -1,16 +1,15 @@
-import { describe, expect, mock, test } from 'claude-code/testing'
+import { describe, expect, test } from 'claude-code/testing'
 import type { On, RenderPropsOf } from 'claude-code'
 
-const AT = { plugin: 'arabic-ui', requestId: 'one', surface: 'desktop', component: 'Spinner' } as const
+import { withoutMarks } from '../hooks/direction'
+import { summaryOf } from '../hooks/working'
+
+const AT = { plugin: 'arabic-ui', surface: 'desktop', component: 'Spinner' } as const
 const PROPS = { word: 'Working', message: null, suffix: '…', mode: 'tool-use' } as const
 
-/** Stands for the desktop app: draws the line with the words that it is given. */
+/** Stands for the desktop app: draws the whole line, icon and time and all, with the words that it is given. */
 const desktop = (on: On) => {
   const seen: RenderPropsOf['Spinner'][] = []
-  const clock = mock.clock(on, { now: 0 })
-  on('session.surfaces', () => ({ value: ['desktop'] }))
-  on('turn.start', ($, e) => ({ turnId: e.turnId }) as never)
-  on('turn.complete', () => ({ text: '' }))
   on('ui.render', ($, e) => {
     if (e.component === 'Spinner') seen.push(e.props)
     const { Text } = $.ui.resolve(e)
@@ -18,73 +17,57 @@ const desktop = (on: On) => {
     return <Text>engine</Text>
   })
 
-  return { seen, clock }
+  return seen
 }
 
 describe('working', () => {
-  test('during a turn the step and the time are Arabic, from the right', async ($, on) => {
-    const { clock } = desktop(on)
-    await $.turn.start({ text: 'x', turnId: 't' })
-    const line = await $.ui.mount({ ...AT, props: { ...PROPS, word: 'Reading lessons.md' } })
-    // Each second draws the line again.
-    for (let n = 0; n < 142; n += 1) await clock.advance(1_000)
-    const words = (await line.findAll({ type: 'Text' })).map(one => one.text)
+  test("the app draws its own line, with Claude's icon, and gets the words in Arabic", async ($, on) => {
+    const seen = desktop(on)
+    const words = {
+      Working: 'العمل جارٍ',
+      Thinking: 'التفكير',
+      'Reading lessons.md': 'قراءة lessons.md',
+      'Searching files docs/*.md': 'البحث عن ملفات docs/*.md',
+      'Ran a command': 'تشغيل أمر واحد',
+      'Compacting session': 'ضغط المحادثة',
+      'Loaded tools, used claude-in-chrome 2 times': 'تحميل الأدوات، استعمال claude-in-chrome مرتين',
+    }
+    for (const word of Object.keys(words)) {
+      const line = await $.ui.mount({ ...AT, requestId: word, props: { ...PROPS, word } })
+      expect((await line.findAll({ type: 'Text' })).map(one => one.text)).toEqual(['engine'])
+    }
 
-    expect(words.join(' ')).toBe('قراءة lessons.md · 2 د 22 ث')
-    // Each word has a place of its own, the first one at the right.
-    expect(words.slice(0, 3)).toEqual(['قراءة', 'lessons.md', '·'])
-  })
-
-  test('after a while in which nobody looked, the line goes on with the right time', async ($, on) => {
-    const { clock } = desktop(on)
-    await $.turn.start({ text: 'x', turnId: 't' })
-    const before = await $.ui.mount({ ...AT, props: PROPS })
-    await before.unmount()
-    for (let n = 0; n < 60; n += 1) await clock.advance(1_000)
-    const line = await $.ui.mount({ ...AT, requestId: 'two', props: PROPS })
-    const words = async () => (await line.findAll({ type: 'Text' })).map(one => one.text).join(' ')
-
-    expect(await words()).toBe('العمل جارٍ · 1 د 0 ث')
-    await clock.advance(1_000)
-    expect(await words()).toBe('العمل جارٍ · 1 د 1 ث')
-  })
-
-  test('when the turn is over the app has its own line again', async ($, on) => {
-    const { seen } = desktop(on)
-    await $.turn.start({ text: 'x', turnId: 't' })
-    await $.turn.complete({ answer: '', isAborted: false, turnId: 't', reason: 'answer', durationMs: 1_000 })
-    await $.ui.mount({ ...AT, props: PROPS })
-
-    expect(seen).toHaveLength(1)
-  })
-
-  test('while no step runs, the line says that Claude is thinking', async ($, on) => {
-    desktop(on)
-    await $.turn.start({ text: 'x', turnId: 't' })
-    const line = await $.ui.mount({ ...AT, props: { ...PROPS, mode: 'thinking' } })
-
-    expect((await line.findAll({ type: 'Text' })).map(one => one.text).join(' ')).toBe('التفكير · 0 ث')
+    expect(seen.map(one => withoutMarks(one.word))).toEqual(Object.values(words))
+    // Dots after Arabic would land at its start.
+    expect(seen.every(one => one.suffix === '')).toBe(true)
   })
 
   test("Claude's own words about a command stay in the line", async ($, on) => {
-    desktop(on)
-    await $.turn.start({ text: 'x', turnId: 't' })
-    const line = await $.ui.mount({ ...AT, props: { ...PROPS, word: 'Counting the steps' } })
+    const seen = desktop(on)
+    await $.ui.mount({ ...AT, requestId: 'one', props: { ...PROPS, word: 'Reading the first notes from the app' } })
 
-    expect((await line.findAll({ type: 'Text' })).map(one => one.text).join(' ')).toBe('Counting the steps · 0 ث')
+    expect(seen).toEqual([{ ...PROPS, word: 'Reading the first notes from the app' }])
   })
 
-  test('when the start of the turn is not known, the app keeps its line and gets the Arabic step', async ($, on) => {
-    const { seen } = desktop(on)
-    const words = {
-      Working: 'العمل جارٍ',
-      'Reading lessons.md': 'lessons.md قراءة',
-      'Searching files docs/*.md': 'docs/*.md البحث عن ملفات',
-      'Reading the first notes from the app': 'Reading the first notes from the app',
-    }
-    for (const word of Object.keys(words)) await $.ui.mount({ ...AT, requestId: word, props: { ...PROPS, word } })
-
-    expect(seen.map(one => one.word)).toEqual(Object.values(words))
-    expect(seen.map(one => one.suffix)).toEqual(['', '', '', '…'])
+  test('a sum of finished steps is Arabic when the mod knows every part of it', async () => {
+    expect(summaryOf('Ran a command')).toBe('تشغيل أمر واحد')
+    expect(summaryOf('Running 2 commands')).toBe('تشغيل أمرين')
+    expect(summaryOf('Ran 12 commands, compacted the session, read a file')).toBe('تشغيل 12 أمرًا، ضغط المحادثة، قراءة ملف واحد')
+    expect(summaryOf('Read page.tsx, edited page.tsx, edited 3 files')).toBe('قراءة page.tsx، تعديل page.tsx، تعديل 3 ملفات')
+    expect(summaryOf('Ran 2 commands, finished a background subagent')).toBe('تشغيل أمرين، انتهاء وكيل فرعي واحد في الخلفية')
+    // As claude.ai/code draws them.
+    expect(summaryOf('Loaded tools, used claude-in-chrome 2 times, listed 19 agents')).toBe('تحميل الأدوات، استعمال claude-in-chrome مرتين، عرض 19 وكيلًا')
+    expect(summaryOf('Using claude-in-chrome: browser batch')).toBe('استعمال claude-in-chrome: browser batch')
+    expect(summaryOf('Ran 2 commands (2 failed)')).toBe('تشغيل أمرين، فشلت خطوتان')
+    expect(summaryOf('Ran a command, tried to use computer-use, 1 failed')).toBe('تشغيل أمر واحد، محاولة استعمال computer-use، فشلت خطوة واحدة')
+    expect(summaryOf('Created notes.txt, read a file, searched code, and 2 more actions')).toBe('إنشاء notes.txt، قراءة ملف واحد، البحث في الشيفرة، وخطوتان أخريان')
+    // A part can begin with و without being joined by it.
+    expect(summaryOf('Ran 2 commands, received a notice')).toBe('تشغيل أمرين، وصول إشعار واحد')
+    expect(summaryOf('Created a.ts and b.ts, ran skill /verify, compacted the session')).toBe('إنشاء a.ts وb.ts، استعمال المهارة /verify، ضغط المحادثة')
+    expect(summaryOf('Ran 3 subagents, opened a page, captured page, waited')).toBe('تشغيل 3 وكلاء فرعيين، فتح صفحة، التقاط صورة للصفحة، الانتظار')
+    // Claude's own words about a command stay as they are, also when they start like a sum.
+    expect(summaryOf('Ran the tests, read a file')).toBeUndefined()
+    expect(summaryOf('Read the first notes')).toBeUndefined()
+    expect(summaryOf('Read everything')).toBeUndefined()
   })
 })

@@ -19,7 +19,7 @@ export const help: {
   ],
   app: {
     command: 'arabic-help',
-    description: 'المساعدة بالعربية: كل الأوامر في صفحة واحدة',
+    description: 'المساعدة بالعربية: معاني الأزرار، وكل الأوامر، ولغة الردود',
     intro: [
       'يقرأ Claude ملفات مشروعك ويعدّلها ويشغّل الأوامر، بحسب وضع الأذونات المختار.',
       'تكفي كتابة المطلوب بالكلام المعتاد، بالعربية أو بغيرها، ثم Enter.',
@@ -29,18 +29,19 @@ export const help: {
   groups: [
     { title: 'المحادثة', commands: ['clear', 'compact', 'context', 'resume', 'rewind', 'branch', 'btw', 'rename', 'recap', 'copy', 'export', 'exit'] },
     { title: 'المشروع', commands: ['init', 'memory', 'add-dir', 'cd', 'diff', 'plan', 'goal', 'run', 'verify'] },
-    { title: 'الإعدادات', commands: ['config', 'model', 'effort', 'fast', 'theme', 'color', 'output-style', 'statusline', 'keybindings', 'terminal-setup', 'tui', 'focus', 'scroll-speed', 'voice', 'autocompact', 'update-config'] },
+    { title: 'الإعدادات', commands: ['config', 'arabic-steps', 'model', 'effort', 'fast', 'theme', 'color', 'output-style', 'statusline', 'keybindings', 'terminal-setup', 'tui', 'focus', 'scroll-speed', 'voice', 'autocompact', 'update-config'] },
     { title: 'الأذونات والأمان', commands: ['permissions', 'sandbox', 'auto-mode-setup', 'fewer-permission-prompts', 'privacy-settings', 'security-review'] },
     { title: 'الوكلاء والعمل في الخلفية', commands: ['tasks', 'background', 'fork', 'subtask', 'batch', 'loop', 'schedule', 'workflows', 'list-agents', 'stop', 'deep-research'] },
     { title: 'الشيفرة وGitHub', commands: ['code-review', 'simplify', 'ship', 'steward', 'autofix-pr', 'install-github-app', 'web-setup'] },
     { title: 'المهارات والإضافات والأدوات', commands: ['skills', 'plugin', 'mcp', 'hooks', 'ide', 'chrome', 'reload-plugins', 'reload-skills', 'claude-api', 'dataviz', 'plugin-authoring', 'workflow-authoring', 'run-skill-generator'] },
     { title: 'العمل من أجهزة أخرى', commands: ['desktop', 'mobile', 'remote-control', 'teleport', 'remote-env'] },
     { title: 'الحساب والاستعمال', commands: ['usage', 'usage-credits', 'upgrade', 'login', 'logout', 'insights', 'passes'] },
-    { title: 'المساعدة وحل المشكلات', commands: ['help', 'doctor', 'status', 'debug', 'bug', 'feedback', 'release-notes', 'powerup', 'team-onboarding', 'radio', 'stickers'] },
+    { title: 'المساعدة وحل المشكلات', commands: ['help', 'arabic-debug', 'doctor', 'status', 'debug', 'bug', 'feedback', 'release-notes', 'powerup', 'team-onboarding', 'radio', 'stickers'] },
   ],
   tips: [
     { key: '/config language=arabic', what: 'أن يرد Claude بالعربية دائمًا، في كل المشاريع' },
     { key: '/config language=english', what: 'أن يرد Claude بالإنجليزية' },
+    { key: '/arabic-steps', what: 'أن يصف Claude خطوات عمله بالعربية، أو أن يتوقف عن ذلك' },
   ],
   tipsTitle: 'لغة الردود',
   rest: 'أوامر أخرى، ومنها أوامرك ومهاراتك',

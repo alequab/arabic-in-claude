@@ -2,6 +2,8 @@ import type { On, Origin, RenderElement } from 'claude-code'
 
 import { finder, inParts, own } from './phrase'
 import type { Find } from './phrase'
+import { note } from './seen'
+import type { Place } from './seen'
 import { offers, panes } from './strings/builtins'
 
 /** The mods that ship inside Claude Code and draw words. Each goes by its own name and by its built-in one. */
@@ -44,8 +46,13 @@ export const inArabic = <T extends Node>(node: T, find: Find, isTerminal: boolea
   } as T
 }
 
-const arabicOf = (origin: Origin, text: string): string | undefined =>
-  origin.tier === 'builtin' ? inParts(text, findFor(origin.plugin)) : undefined
+const arabicOf = (origin: Origin, place: Place, text: string): string | undefined => {
+  if (origin.tier !== 'builtin') return undefined
+  const arabic = inParts(text, findFor(origin.plugin))
+  note(place, text, arabic)
+
+  return arabic
+}
 
 /** The panes, rows and messages of the mods built into Claude Code, and its own short hints by the prompt. */
 export const builtins = (on: On) => {
@@ -60,25 +67,25 @@ export const builtins = (on: On) => {
   }
 
   on('ui.open', ($, e, next) => {
-    const title = arabicOf(next.origin, e.title ?? '')
+    const title = arabicOf(next.origin, 'ui.open', e.title ?? '')
 
     return next(title === undefined ? e : { ...e, title })
   })
 
   on('ui.status', ($, e, next) => {
-    const text = arabicOf(next.origin, e.text ?? '')
+    const text = arabicOf(next.origin, 'ui.status', e.text ?? '')
 
     return next(text === undefined ? e : { ...e, text })
   })
 
   on('ui.toast', ($, e, next) => {
-    const text = arabicOf(next.origin, e.text)
+    const text = arabicOf(next.origin, 'ui.toast', e.text)
 
     return next(text === undefined ? e : { ...e, text })
   })
 
   on('ui.log', ($, e, next) => {
-    const text = e.to === 'transcript' ? arabicOf(next.origin, e.text) : undefined
+    const text = e.to === 'transcript' ? arabicOf(next.origin, 'ui.log', e.text) : undefined
 
     return next(text === undefined ? e : { ...e, text })
   })
@@ -86,6 +93,7 @@ export const builtins = (on: On) => {
   // Claude Code gives the name of its hint and not the words, so the mod shows its own in that place.
   on('ui.offer', { kind: 'hint', place: 'toast' }, ($, e, next) => {
     const text = own(offers, e.id)
+    note('ui.offer', e.id, text)
     if (text === undefined) return next(e)
     $.ui.toast(text, { place: 'bar', key: `ar-${e.id}` })
     // Claude Code keeps the answer, so the hint would never come back. Dropped, it is asked for again the next time.

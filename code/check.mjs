@@ -5,7 +5,7 @@
 // No model and no account: it runs only `claude plugin test` and `claude plugin validate`. Exit code 1 when one fails.
 
 import { spawn } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -39,6 +39,11 @@ const newestTypes = () => {
     .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0]
 }
 
+// The report of `/arabic-debug` names the version, and the mod reads no file to find it.
+const { version } = JSON.parse(readFileSync(join(root, 'mod', '.claude-plugin', 'plugin.json'), 'utf8'))
+const isSameVersion = readFileSync(join(root, 'mod', 'hooks', 'strings', 'debug.ts'), 'utf8').includes(`version = '${version}'`)
+if (!isSameVersion) console.log(`FAIL version: plugin.json says ${version}, and strings/debug.ts says another`)
+
 const jobs = programs.flatMap(program => [
   run(`tests, ${program}`, `"${program}" plugin test mod`),
   run(`manifests, ${program}`, `"${program}" plugin validate .`),
@@ -61,7 +66,7 @@ if (!existsSync(types)) {
   jobs.push(run('types', `npx --yes -p typescript@5 tsc -p "${config}"`))
 }
 
-let hasFailed = false
+let hasFailed = !isSameVersion
 for (const { name, code, text } of await Promise.all(jobs)) {
   const isOk = code === 0
   hasFailed ||= !isOk

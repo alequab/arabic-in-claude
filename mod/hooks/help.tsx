@@ -1,10 +1,13 @@
 import { atom, read, update } from 'claude-code'
-import type { CommandInfo, EngineInterface, On, RenderElement } from 'claude-code'
+import type { CommandInfo, EngineInterface, On, PromptOrigin, RenderElement } from 'claude-code'
 
 import type { Section } from '../types'
+import { fromRight } from './direction'
 import { own } from './phrase'
 import { appWords } from './strings/app'
+import { askingWords } from './strings/asking'
 import { commands } from './strings/commands'
+import { debugWords } from './strings/debug'
 import { help } from './strings/help'
 import { panel } from './strings/panel'
 import { modeNames } from './strings/phrases'
@@ -12,13 +15,16 @@ import { sentence } from './words'
 
 type Group = { title: string; commands: readonly { name: string; what: string }[] }
 
+/** The mod's own commands. Those that the page names stand in its groups. */
+const OWN = new Set<string>([help.app.command, askingWords.command, debugWords.command])
+
 /**
  * The commands that this session has, by what they are for.
  * A built-in command in no group is one that Claude Code keeps for itself, so only a person's own ones follow.
  */
 const groupsOf = (list: readonly CommandInfo[]): Group[] => {
   const has = new Map(list.map(command => [command.name, command.description]))
-  const theirs = [...has.keys()].filter(name => own(commands, name) === undefined && name !== help.app.command)
+  const theirs = [...has.keys()].filter(name => own(commands, name) === undefined && !OWN.has(name))
 
   return [...help.groups, { title: help.rest, commands: theirs }]
     .map(({ title, commands: names }) => ({
@@ -34,19 +40,49 @@ const groupsOf = (list: readonly CommandInfo[]): Group[] => {
 
 const row = (name: string, what: string) => `- \`${name}\` ${what}`
 
+const section = (title: string, rows: readonly string[]) => [`**${title}**`, rows.join('\n')]
+
+/** Listed in every session, and says in all but the terminal that it isn't there. */
+const TERMINAL_ONLY = 'focus'
+
+/** How to get replies in Arabic. A cloud session does not take the settings of the person's computer. */
+const languageSection = (isCloud: boolean) =>
+  isCloud
+    ? section(panel.sections.language, [panel.page.cloud, '', '```bash', panel.page.script, '```'])
+    : section(help.tipsTitle, help.tips.map(({ key, what }) => row(key, what)))
+
 /** The Arabic `/help` page. The apps get it without the keys, which are the terminal's. */
-const helpPage = (list: readonly CommandInfo[], isApp = false): string => {
-  const section = (title: string, rows: readonly string[]) => [`**${title}**`, rows.join('\n')]
+const helpPage = (list: readonly CommandInfo[], app?: { isCloud: boolean }): string => {
+  const { intro, footer } = app === undefined ? help : help.app
+  const here = app === undefined ? list : list.filter(command => command.name !== TERMINAL_ONLY)
 
   return [
     `**${help.title}**`,
-    (isApp ? help.app : help).intro.join('\n'),
-    ...groupsOf(list).flatMap(group => section(group.title, group.commands.map(({ name, what }) => row(`/${name}`, what)))),
-    ...section(help.tipsTitle, help.tips.map(({ key, what }) => row(key, what))),
-    ...(isApp ? [] : section(help.keysTitle, help.keys.map(({ key, what }) => row(key, what)))),
-    (isApp ? help.app : help).footer.join('\n'),
+    intro.join('\n'),
+    ...groupsOf(here).flatMap(group => section(group.title, group.commands.map(({ name, what }) => row(`/${name}`, what)))),
+    ...languageSection(app?.isCloud === true),
+    ...(app === undefined ? section(help.keysTitle, help.keys.map(({ key, what }) => row(key, what))) : []),
+    footer.join('\n'),
   ].join('\n\n')
 }
+
+/**
+ * What the English words of the site and the app mean, for a session that no panel can open in: claude.ai/code draws nothing
+ * that a mod makes, but it shows what a command prints.
+ */
+const wordsPage = (isCloud: boolean): string =>
+  [
+    `**${panel.sections.words}**`,
+    panel.page.about,
+    ...appWords
+      .filter(group => group.isOnWeb === true)
+      .flatMap(({ title, words }) => section(title, words.map(({ en, ar, what }) => row(en, what === undefined ? ar : `${ar}: ${what}`)))),
+    ...languageSection(isCloud),
+    `${panel.page.more} \`/${help.app.command} ${panel.page.commands}\``,
+  ].join('\n\n')
+
+/** Typed on claude.ai or on a phone: a panel would open at the computer, out of sight. */
+export const isFromAfar = (origin: PromptOrigin): boolean => origin.kind === 'bridge'
 
 const PANEL = 'arabic'
 const TOLD = 'toldOfHelp'
@@ -71,6 +107,8 @@ export const helps = (on: On) => {
 
   on('session.start', async ($, e, next) => {
     if (e.surface !== 'terminal') await $.command.register({ name: help.app.command, description: help.app.description })
+    await $.command.register({ name: askingWords.command, description: askingWords.description, argumentHint: '[on|off]' })
+    await $.command.register({ name: debugWords.command, description: debugWords.description, argumentHint: debugWords.hint })
 
     return next(e)
   })
@@ -84,11 +122,15 @@ export const helps = (on: On) => {
     return next(e)
   })
 
-  on('command.run', { command: help.app.command }, async $ => {
-    const { isPlaced } = await $.ui.open({ id: PANEL, title: panel.title })
+  on('command.run', { command: help.app.command }, async ($, e) => {
+    const isPlaced = !isFromAfar(e.origin) && (await $.ui.open({ id: PANEL, title: panel.title })).isPlaced
+    if (isPlaced) return { text: panel.opened, isTextDisplayOnly: true }
+    // Nothing draws a panel here, so the page is printed. The marks go in at once, because no hook sees it drawn either.
+    const isCloud = (await $.env.get('CLAUDE_CODE_REMOTE')) === 'true'
+    const page = e.args.trim() === panel.page.commands ? helpPage(await $.command.list(), { isCloud }) : wordsPage(isCloud)
 
-    // An app with no room for a panel, such as a phone, prints the page.
-    return { text: isPlaced ? panel.opened : helpPage(await $.command.list(), true), isTextDisplayOnly: true }
+    // Claude Code puts the mod's name before the text. On a line of its own it does not turn the title around.
+    return { text: `\n\n${fromRight(page)}`, isTextDisplayOnly: true }
   })
 
   on('ui.render', { component: 'Pane', requestId: PANEL }, async ($, e) => {
@@ -98,11 +140,7 @@ export const helps = (on: On) => {
     const { value: mode = '' } = await $.state.get({ plugin: 'engine', key: 'mode' })
 
     const words = (text: string, isDim = false) => sentence({ Box, Text }, text, isDim ? { dimColor: true } : {})
-    const title = (text: string) => (
-      <Text dir="rtl" weight="semibold">
-        {text}
-      </Text>
-    )
+    const title = (text: string) => sentence({ Box, Text }, text, { weight: 'semibold' })
     const parts: Record<Section, () => RenderElement[] | Promise<RenderElement[]>> = {
       commands: async () =>
         groupsOf(await $.command.list()).map(group => (
@@ -139,6 +177,9 @@ export const helps = (on: On) => {
             <Button key={args} label={label} onPress={() => write($, `/config ${args}`)} />
           ))}
         </Box>,
+        title(askingWords.title),
+        words(askingWords.about, true),
+        <Button key={askingWords.command} label={`/${askingWords.command}`} onPress={() => write($, `/${askingWords.command}`)} />,
       ],
     }
 

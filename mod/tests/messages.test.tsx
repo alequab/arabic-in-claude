@@ -1,8 +1,6 @@
 import { describe, expect, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
-import { withoutMarks } from '../hooks/direction'
-
 const AT = { plugin: 'arabic-ui', requestId: 'one' } as const
 const SURFACES = ['terminal', 'desktop', 'vscode', 'mobile'] as const
 
@@ -40,7 +38,8 @@ describe('messages', () => {
     const texts = drawn(on)
     const at = { ...AT, surface: 'desktop', component: 'UserMessage' } as const
     const text = 'Background command "Wait, then go on" completed (exit code 0)'
-    const props = { text, origin: { kind: 'task-notification' }, isExpanded: false } as const
+    // The app has no ctrl+o, and so says of each row that it is expanded.
+    const props = { text, origin: { kind: 'task-notification' }, isExpanded: true } as const
     const row = await $.ui.mount({ ...at, props: props as never })
     await $.ui.mount({ ...at, requestId: 'two', props: { ...props, text: 'Something else' } as never })
 
@@ -81,11 +80,13 @@ describe('messages', () => {
     const text = 'Background command "x" failed with exit code 2\n  at run (a.ts:1)'
     const failed = { text, origin: { kind: 'task-notification' }, isExpanded: true } as const
     await $.ui.mount({ ...at, props: stopped as never })
-    await $.ui.mount({ ...at, requestId: 'two', props: failed as never })
+    const row = await $.ui.mount({ ...at, requestId: 'two', props: failed as never })
+    const words = (await row.findAll({ type: 'Text' })).map(one => one.text)
 
-    expect(texts[0]).toMatch(/^[^A-Za-z]+$/)
-    expect(texts[1]).toMatch(/\p{Script=Arabic}/u)
-    expect(withoutMarks(texts[1] ?? '')).toContain('\n  at run (a.ts:1)')
+    expect(texts).toEqual([expect.stringMatching(/^[^A-Za-z]+$/)])
+    expect(words.slice(0, 4)).toEqual(['فشل', 'الأمر', 'الخلفي', '"x"'])
+    // What is not Claude Code's own words stays as it is.
+    expect(words.at(-1)).toBe('  at run (a.ts:1)')
   })
 
   test('an app says in Arabic that a command is not there', async ($, on) => {

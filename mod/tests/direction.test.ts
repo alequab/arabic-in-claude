@@ -170,7 +170,8 @@ describe('direction', () => {
     for (const line of lines) {
       const start = Date.now()
       fromRight(line)
-      expect(Date.now() - start).toBeLessThan(500)
+      // A pattern that goes back over its text again and again needs minutes for these, and a busy computer a second.
+      expect(Date.now() - start).toBeLessThan(5_000)
     }
   })
 })

@@ -1,10 +1,14 @@
 /** One word or button of the app, and what it means. */
 export type AppWord = { en: string; ar: string; what?: string }
 
-/** An Arabic key to the English words of the desktop app, which no mod can change. Grouped by where a person meets them. */
-export const appWords: readonly { title: string; words: readonly AppWord[] }[] = [
+/**
+ * An Arabic key to the English words of the desktop app and of claude.ai/code, which no mod can change. Grouped by where a
+ * person meets them. The words of a cloud session come from the public docs, and `isOnWeb` marks the groups that the site has.
+ */
+export const appWords: readonly { title: string; isOnWeb?: true; words: readonly AppWord[] }[] = [
   {
     title: 'بطاقة الإذن',
+    isOnWeb: true,
     words: [
       { en: 'Allow once', ar: 'السماح مرة واحدة', what: 'في إذن المواقع، يسري السماح حتى يُعاد تحميل الصفحة أو تُفتح صفحة أخرى.' },
       { en: 'Allow for this session', ar: 'السماح في هذه الجلسة', what: 'في إذن المواقع، يسري السماح 24 ساعة على الأكثر، وينتهي قبلها بإغلاق التطبيق أو أرشفة الجلسة.' },
@@ -15,6 +19,7 @@ export const appWords: readonly { title: string; words: readonly AppWord[] }[] =
   },
   {
     title: 'أوضاع الأذونات',
+    isOnWeb: true,
     words: [
       { en: 'Permission mode', ar: 'وضع الأذونات', what: 'يحدد ما يجري دون سؤالك، ويمكن تغييره أثناء الجلسة.' },
       { en: 'Manual', ar: 'الوضع اليدوي', what: 'تُسأل قبل تعديل الملفات وتشغيل الأوامر.' },
@@ -26,6 +31,7 @@ export const appWords: readonly { title: string; words: readonly AppWord[] }[] =
   },
   {
     title: 'مربع الكتابة وقوائمه',
+    isOnWeb: true,
     words: [
       { en: 'Add files or photos', ar: 'إرفاق ملفات أو صور' },
       { en: 'Add folder', ar: 'إضافة مجلد إلى الجلسة', what: 'يجري العمل في المجلد نفسه، لا في نسخة منه.' },
@@ -33,12 +39,15 @@ export const appWords: readonly { title: string; words: readonly AppWord[] }[] =
       { en: 'Connectors', ar: 'الموصلات', what: 'تربط الجلسة بخدمات خارجية مثل التقويم.' },
       { en: 'Plugins', ar: 'الإضافات', what: 'تضيف مهارات ووكلاء وأدوات.' },
       { en: 'Effort', ar: 'مستوى الجهد' },
+      { en: 'Dictate', ar: 'الإملاء الصوتي' },
+      { en: 'Ctrl+Enter to queue', ar: 'لوضع الرسالة في الانتظار: Ctrl+Enter' },
       { en: 'Talk to Claude', ar: 'مكالمة صوتية مع Claude', what: 'يكون الرد بالصوت، وتبقى الموافقة على الأذونات من الشاشة.' },
       { en: 'End call', ar: 'إنهاء المكالمة' },
     ],
   },
   {
     title: 'مراجعة التغييرات',
+    isOnWeb: true,
     words: [
       { en: 'Changes', ar: 'التغييرات', what: 'تُعرض فروق كل ملف لمراجعتها والتعليق على سطورها.' },
       { en: 'Code review', ar: 'مراجعة الشيفرة', what: 'بطاقة فيها ملاحظات المراجعة، مجموعة حسب الملف.' },
@@ -52,11 +61,21 @@ export const appWords: readonly { title: string; words: readonly AppWord[] }[] =
   },
   {
     title: 'الجلسات والشريط الجانبي',
+    isOnWeb: true,
     words: [
       { en: 'New session', ar: 'جلسة جديدة' },
+      { en: 'New', ar: 'جلسة جديدة' },
+      { en: 'Search', ar: 'البحث' },
+      { en: 'Projects', ar: 'المشاريع' },
+      { en: 'Your library', ar: 'مكتبتك', what: 'فيها الجلسات السابقة والمشاريع والمهام المجدولة.' },
+      { en: 'More', ar: 'المزيد' },
       { en: 'Scheduled', ar: 'المهام المجدولة', what: 'مهام تعمل وحدها في مواعيد تحددها.' },
       { en: 'Customize', ar: 'التخصيص', what: 'لإدارة الموصلات والمهارات والإضافات في مكان واحد.' },
       { en: 'Group and sort', ar: 'تجميع الجلسات وترتيبها' },
+      { en: 'Pin', ar: 'التثبيت في أعلى القائمة' },
+      { en: 'Mark as unread', ar: 'جعل الجلسة غير مقروءة' },
+      { en: 'Rename', ar: 'إعادة التسمية' },
+      { en: 'Fork', ar: 'نسخة من المحادثة' },
       { en: 'Archive', ar: 'أرشفة الجلسة', what: 'تنتقل الجلسة إلى الجلسات المؤرشفة، وقد تُحذف شجرة عملها.' },
       { en: 'Archive anyway', ar: 'الأرشفة مع فقد التغييرات', what: 'تضيع التغييرات التي لم تودَع.' },
       { en: 'Archived', ar: 'الجلسات المؤرشفة' },
@@ -70,6 +89,7 @@ export const appWords: readonly { title: string; words: readonly AppWord[] }[] =
   },
   {
     title: 'اللوحات',
+    isOnWeb: true,
     words: [
       { en: 'Terminal', ar: 'الطرفية', what: 'لكتابة الأوامر بنفسك في مجلد الجلسة.' },
       { en: 'Browser', ar: 'المتصفح', what: 'لعرض تطبيقك أو أي موقع بجانب المحادثة.' },
@@ -101,6 +121,85 @@ export const appWords: readonly { title: string; words: readonly AppWord[] }[] =
       { en: 'Prompt suggestions', ar: 'اقتراح الطلب التالي', what: 'يظهر الاقتراح في مربع الكتابة وهو فارغ، ولا يُرسل قبل قبوله.' },
       { en: 'Auto-archive sessions after PR merge or close', ar: 'أرشفة الجلسة بعد دمج طلب السحب أو إغلاقه' },
       { en: 'Keep computer awake', ar: 'منع وضع السكون', what: 'لا تعمل المهام المجدولة على الجهاز وهو في وضع السكون.' },
+    ],
+  },
+  {
+    title: 'بدء جلسة سحابية',
+    isOnWeb: true,
+    words: [
+      { en: 'Repositories', ar: 'المستودعات', what: 'تعمل الجلسة على نسخة من مستودع واحد أو أكثر.' },
+      { en: 'No repository', ar: 'بلا مستودع' },
+      { en: 'Start from scratch', ar: 'البدء من الصفر', what: 'تبدأ الجلسة بلا مستودع.' },
+      { en: 'Environments', ar: 'بيئات التشغيل', what: 'تحدد البيئة ما تصل إليه الجلسة على الشبكة، وما يُثبَّت قبل أن تبدأ.' },
+      { en: 'Default', ar: 'البيئة الافتراضية', what: 'بيئة جاهزة بلا إعداد خاص.' },
+      { en: 'Create & finish', ar: 'إنشاء البيئة وإنهاء الإعداد' },
+      { en: 'Skip', ar: 'التخطي', what: 'لتأجيل تثبيت تطبيق GitHub' },
+    ],
+  },
+  {
+    title: 'إعداد البيئة السحابية',
+    isOnWeb: true,
+    words: [
+      { en: 'Add environment', ar: 'إضافة البيئة' },
+      { en: 'Edit cloud environment', ar: 'تعديل البيئة السحابية' },
+      { en: 'Network access', ar: 'الوصول إلى الشبكة', what: 'يحدد المواقع التي تستطيع الجلسة الاتصال بها.' },
+      { en: 'None', ar: 'بلا وصول', what: 'لا تتصل الجلسة بمعظم المواقع، ويبقى لها GitHub والموصلات والمواقع المحددة في أسرار الشبكة.' },
+      { en: 'Limited', ar: 'وصول محدود', what: 'تتصل الجلسة بالنطاقات المسموح بها، وبمواقع الحزم ومواقع أخرى معتمدة إن سُمح بأدوات إدارة الحزم.' },
+      { en: 'Full', ar: 'وصول كامل', what: 'تتصل الجلسة بأي موقع.' },
+      { en: 'Allowed domains', ar: 'النطاقات المسموح بها' },
+      { en: 'Allow package managers', ar: 'السماح بأدوات إدارة الحزم', what: 'يُسمح بمواقع الحزم ومواقع أخرى معتمدة، مثل npm وGitHub' },
+      { en: 'Setup script', ar: 'البرنامج النصي للإعداد', what: 'يعمل عند بدء جلسة جديدة، قبل تشغيل Claude Code' },
+      { en: 'Environment variables', ar: 'متغيرات البيئة', what: 'يستطيع كل من يستعمل البيئة قراءتها، فلا يُحفظ فيها سر.' },
+      { en: 'Network secrets', ar: 'أسرار الشبكة', what: 'مفاتيح تُحفظ خارج الجلسة، وتُضاف إلى الطلبات المرسلة إلى المواقع التي تحددها.' },
+      { en: 'Add secret', ar: 'إضافة سر' },
+      { en: 'Set up with Claude', ar: 'الإعداد بمساعدة Claude' },
+      { en: 'Save changes', ar: 'حفظ التغييرات' },
+      { en: 'Archive environment', ar: 'أرشفة البيئة', what: 'تتوقف المهام المجدولة التي تستعمل هذه البيئة.' },
+    ],
+  },
+  {
+    title: 'صفحة الجلسة على الموقع',
+    isOnWeb: true,
+    words: [
+      { en: 'Outputs', ar: 'ما أنتجته الجلسة', what: 'ملفات وصفحات صنعها Claude' },
+      { en: 'Environment', ar: 'بيئة التشغيل' },
+      { en: 'View changes', ar: 'عرض التغييرات' },
+      { en: 'Load earlier messages', ar: 'عرض الرسائل السابقة' },
+      { en: 'Show more', ar: 'عرض المزيد' },
+      { en: 'Activity panel', ar: 'لوحة النشاط', what: 'تظهر بجانب المحادثة، وفيها بطاقة التغييرات.' },
+      { en: 'Show session rail', ar: 'إظهار لوحة النشاط' },
+      { en: 'Compare against', ar: 'المقارنة بفرع آخر' },
+      { en: 'Create draft PR', ar: 'إنشاء مسودة طلب سحب' },
+      { en: 'Rewind to here', ar: 'الرجوع إلى هذه الرسالة', what: 'لا يمكن إلغاء هذا الرجوع في جلسة سحابية.' },
+      { en: 'Terminal (copy command)', ar: 'نسخ أمر للمتابعة في الطرفية', what: 'يُلصق الأمر في الطرفية داخل مجلد المستودع، فتُفتح فيها نسخة مستقلة من الجلسة.' },
+      { en: 'Share', ar: 'المشاركة برابط', what: 'يقرأ من يفتح الرابط المحادثة كلها، ومنها محتوى الملفات والأوامر ومخرجاتها، وما يُضاف إليها بعد المشاركة.' },
+      { en: 'Private', ar: 'خاصة بك' },
+      { en: 'Team', ar: 'لأعضاء منظمتك' },
+      { en: 'Public', ar: 'لكل من لديه الرابط', what: 'يلزمه تسجيل الدخول في claude.ai' },
+      { en: 'Copy link', ar: 'نسخ الرابط' },
+      { en: 'Add', ar: 'إضافة', what: 'في بطاقة الإضافات المقترحة، تُفعَّل الإضافة في حسابك وتبقى بعد الجلسة.' },
+    ],
+  },
+  {
+    title: 'المهام المجدولة في السحابة',
+    isOnWeb: true,
+    words: [
+      { en: 'New task', ar: 'مهمة جديدة' },
+      { en: 'Trigger', ar: 'سبب بدء المهمة', what: 'موعد، أو حدث على GitHub، أو طلب من برنامج آخر.' },
+      { en: 'Schedule', ar: 'موعد' },
+      { en: 'GitHub event', ar: 'حدث على GitHub' },
+      { en: 'API', ar: 'طلب من برنامج آخر', what: 'يبدأ المهمة كل من لديه عنوانها ورمزها.' },
+      { en: 'Add another trigger', ar: 'إضافة سبب آخر لبدء المهمة' },
+      { en: 'One-time', ar: 'مرة واحدة' },
+      { en: 'Completed', ar: 'اكتملت', what: 'عملت المهمة في موعدها الوحيد، ثم توقفت.' },
+      { en: 'Custom', ar: 'موعد مخصّص', what: 'يُكتب بصيغة cron، ولا يتكرر أكثر من مرة في الساعة.' },
+      { en: 'Run now', ar: 'التشغيل الآن' },
+      { en: 'History', ar: 'المرات السابقة' },
+      { en: 'Error', ar: 'فشلت' },
+      { en: 'Cancelled', ar: 'أُلغيت' },
+      { en: 'Generate token', ar: 'إنشاء رمز', what: 'يظهر الرمز مرة واحدة، فيلزم نسخه قبل إغلاق النافذة.' },
+      { en: 'Edit', ar: 'التعديل' },
+      { en: 'Delete', ar: 'الحذف' },
     ],
   },
 ]

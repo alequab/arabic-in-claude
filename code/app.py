@@ -4,7 +4,9 @@
 
 An app starts Claude Code without a terminal, joins it as a surface, and asks it for each row that it draws. This does the
 same against `fake_api.py`. It checks the menu, then runs each command and asks for its printed text as the app would.
-With no commands it runs those in COMMANDS. `--all` shows the Arabic lines too. Exit code 1 when a line stays in English.
+With no commands it runs those in COMMANDS. `--surface web` plays a cloud session on claude.ai/code: no surface joins, so
+nothing asks a mod to draw, and what counts is the menu, the texts and the toasts as Claude Code sends them.
+`--all` shows the Arabic lines too. Exit code 1 when a line stays in English.
 """
 
 import argparse
@@ -25,7 +27,7 @@ WORD = re.compile(r"[A-Za-z]{2,}")
 CODE = re.compile(r"`[^`]*`")
 SENTENCE = re.compile(r"\b[a-z]{2,}(?: [a-z]{2,}){2,}\b")  # an English part in an Arabic line
 VIEWPORT = {"columns": 120, "rows": 50}
-ENTRY = {"desktop": "claude-desktop", "vscode": "claude-vscode", "mobile": "claude-desktop"}
+ENTRY = {"desktop": "claude-desktop", "vscode": "claude-vscode", "mobile": "claude-desktop", "web": "remote"}
 
 # Commands that print a text by themselves. Each can be asked in more than one way. `/config` alone is left out: it prints a
 # line of names and values for each setting, and those would count as English.
@@ -67,13 +69,16 @@ class App:
             shutil.copytree(mod, copy)
             command += ["--plugin-dir", str(copy)]
         env = surroundings(home, f"http://127.0.0.1:{self.api.server_port}") | {"CLAUDE_CODE_ENTRYPOINT": ENTRY[surface]}
+        if surface == "web":
+            env["CLAUDE_CODE_REMOTE"] = "true"
         self.process = subprocess.Popen(command, cwd=self.sample, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                         stderr=subprocess.DEVNULL, text=True, encoding="utf-8")  # fmt: skip
         self.rows, self.asked = queue.Queue(), 0
         threading.Thread(target=self.listen, daemon=True).start()
         started = self.request("initialize", timeout=30)
         self.menu = started["commands"]
-        self.request("ui_attach", surface=surface, client_id="app", viewport=VIEWPORT)
+        if surface != "web":  # claude.ai/code joins as no surface, so nothing asks a mod to draw there
+            self.request("ui_attach", surface=surface, client_id="app", viewport=VIEWPORT)
 
     def listen(self):
         for line in self.process.stdout:
@@ -89,6 +94,8 @@ class App:
             row = json.loads(self.rows.get(timeout=timeout))
         except (queue.Empty, ValueError):
             return None
+        if row.get("subtype") == "commands_changed":
+            self.menu = row["commands"]
         if row.get("type") == "control_request" and row["request"].get("subtype") == "can_use_tool":
             answer = {"behavior": "allow", "updatedInput": row["request"]["input"]}
             response = {"subtype": "success", "request_id": row["request_id"], "response": answer}
@@ -153,21 +160,31 @@ def words_of(node):
 
 
 def printed(app, command):
-    """Each text that a command prints, as the app would draw it."""
+    """Each text that a command prints, as the app would draw it. The web gets it as it is, and a toast as a row of its own."""
     for row in app.prompt(command):
         content = row.get("message", {}).get("content") if isinstance(row.get("message"), dict) else None
         if row.get("type") == "user" and row.get("isReplay"):  # what `/compact` and a change of the model print
             texts = re.findall(r"<local-command-stdout>(.*?)</local-command-stdout>", str(content), re.S)
         elif row.get("type") == "assistant":
             texts = [block["text"] for block in content if block.get("type") == "text"]
+        elif row.get("subtype") == "ui_toast" and app.surface == "web":
+            texts = [row["text"]]
         else:
             continue
         run = row.get("local_command_run") or {"command": command[1:].split()[0], "args": ""}
         for text in texts:
+            if app.surface == "web":
+                yield text
+                continue
             props = {"command": run["command"], "args": run.get("args", ""), "text": text, "isErrored": False}
             drawn = app.draw("CommandOutput", props, instance=str(app.asked))
             is_row = drawn["tree"].get("type") == "engine"
             yield drawn["props"]["text"] if is_row else "\n".join(words_of(drawn["tree"]))
+
+
+def count_menu(menu):
+    english = [row["name"] for row in menu if not ARABIC.search(row["description"])]
+    print(f"menu: {len(menu) - len(english)} of {len(menu)} commands in Arabic", *english)
 
 
 def main():
@@ -183,8 +200,8 @@ def main():
 
     left = 0
     with App(options.run, options.claude, [type(ROOT)(options.mod)], options.surface) as app:
-        english = [row["name"] for row in app.menu if not ARABIC.search(row["description"])]
-        print(f"menu: {len(app.menu) - len(english)} of {len(app.menu)} commands in Arabic", *english)
+        menu = app.menu
+        count_menu(menu)
         for command in [f"/{one.removeprefix('/')}" for one in options.commands] or COMMANDS:
             print(f"\n{command}")
             for text in printed(app, command):
@@ -193,6 +210,9 @@ def main():
                     left += is_english
                     if is_english or (options.all and line.strip()):
                         print(f"  {'EN' if is_english else '  '} {line}")
+        if app.menu is not menu:
+            print("\nafter commands_changed")
+            count_menu(app.menu)
     print(f"\n{left} lines stay in English. Some hold only names and values.")
     return left > 0
 

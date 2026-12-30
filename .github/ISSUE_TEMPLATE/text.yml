@@ -25,3 +25,10 @@ body:
       description: "اسم الأمر أو اللوحة، ومصدر الكلمة إن وُجد · The command or panel, and the source of the word if there is one"
     validations:
       required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: "تقرير الأمر arabic-debug · The report of arabic-debug"
+      description: "من زر النسخ في اللوحة. راجعه قبل إرساله، فقد تكون فيه أسماء ملفاتك · From the copy button of the panel. Read it before you send it, because it can hold the names of your files"
+    validations:
+      required: false

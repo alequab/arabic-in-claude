@@ -7,6 +7,7 @@
 - **هل وجدت كلمة أو جملة أصح؟** افتح مشكلة بالنموذج «نص»، واذكر النص كما ظهر، والنص الذي تقترحه، والسبب.
 - **هل ظهر نص مقلوب أو مقطوع؟** افتح مشكلة بالنموذج «عرض خاطئ»، واذكر الطرفية أو التطبيق ورقم الإصدار، وأرفق لقطة شاشة إن استطعت.
 - **هل بقي نص بالإنجليزية؟** انظر أولًا [ما تستطيع الإضافات تغييره](docs/coverage.md)، فبعض النصوص لا تصل إليه أي إضافة. فإن كان مما يمكن تغييره، فافتح مشكلة بالنموذج «نص».
+- **لفحص نص** اكتب &lrm;`/arabic-debug`&lrm; ثم النص كما يظهر. ومن غير نص تُفتح لوحة فيها آخر ما وصل إلى الإضافة، وزر ينسخ تقريرًا للمشكلة.
 
 ### قواعد النصوص
 
@@ -50,6 +51,8 @@ Code update.
   and a screenshot if you can.
 - **Is a text still in English?** First see [what a mod can change](docs/coverage.md), because no mod can reach some
   texts. If this one can be changed, open an issue with the "Text" form.
+- **To check a text**, type `/arabic-debug` and then the text as it shows. Without a text it opens a panel with the latest
+  texts that reached the mod, and a button that copies a report for the issue.
 
 ### Rules for the texts
 

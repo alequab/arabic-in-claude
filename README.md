@@ -20,7 +20,7 @@
 
 ### ما تفعله الإضافة
 
-&rlm;Claude Code برنامج من Anthropic تطلب فيه من Claude أن يعمل على ملفات مشروعك، وواجهته بالإنجليزية. تعرض إضافة `arabic-ui` نصوص هذه الواجهة بالعربية: وصف الأوامر، والإعدادات، والنصائح، ورسائل الخطأ. وتعرض الرسائل العربية من اليمين إلى اليسار بترتيب صحيح للكلمات والأسماء والأرقام. وهي تغيّر ما يُعرض على الشاشة فقط، أما النص الذي يقرؤه Claude فلا يتغير.
+&rlm;Claude Code برنامج من Anthropic تطلب فيه من Claude أن يعمل على ملفات مشروعك، وواجهته بالإنجليزية. تعرض إضافة `arabic-ui` نصوص هذه الواجهة بالعربية: وصف الأوامر، والإعدادات، والنصائح، ورسائل الخطأ. وتعرض الرسائل العربية من اليمين إلى اليسار بترتيب صحيح للكلمات والأسماء والأرقام. وهي تغيّر ما يُعرض على الشاشة فقط، أما النص الذي يقرؤه Claude فلا يتغير، إلا إن شغّلت [وصف الخطوات بالعربية](#ردود-claude-بالعربية).
 
 هذه إضافة من المجتمع، وليست من عمل Anthropic.
 
@@ -40,17 +40,20 @@
 | النصائح، والتلميحات، وسطر ختام الرد وفيه المدة، والإشعارات تحت الشعار | نعم | لا | لا |
 | لوحة &lrm;`/diff`&lrm; | نعم | لم يُجرَّب بعد | لم يُجرَّب بعد |
 
+والجدول للجلسات التي تعمل على جهازك. أما الجلسات السحابية، كما في Claude Code على الويب، فأكثر هذه الأجزاء لا يظهر فيها، وما يمكن أن يظهر هناك مذكور في [القسم التالي](#في-تطبيق-سطح-المكتب-وعلى-الويب).
+
 جُرّبت الإضافة على Windows، في الإصدارين &#x2066;2.1.353&#x2069; و&#x2066;2.1.358&#x2069; من Claude Code. ولم تُجرَّب بعد على macOS وLinux.
 
 ولعرض صفحة المساعدة الأصلية بالإنجليزية في الطرفية اكتب &lrm;`/help en`&lrm;.
 
 ### في تطبيق سطح المكتب وعلى الويب
 
-- **الاتجاه.** يأخذ التطبيق اتجاه الفقرة من أول حرف فيها، فتنقلب الفقرة العربية التي تبدأ باسم مثل README.md. تصحح الإضافة ذلك بعلامات لا تُرى، في الفقرات والقوائم والجداول. ولا تضع علامة داخل الشيفرة ولا داخل الروابط، ولنسخ نص عربي دون العلامات زر في القائمة التي يفتحها النقر الأيمن على النص المحدد.
-- **لوحة المساعدة.** يفتحها الأمر &lrm;`/arabic-help`&lrm; بجانب المحادثة، وفيها الأوامر أزرارًا، ومعاني أزرار التطبيق الإنجليزية، ولغة ردود Claude. والضغط على أمر يكتبه في مربع الكتابة فقط، ولا يعمل قبل أن ترسله.
+- **الاتجاه.** يأخذ التطبيق اتجاه الفقرة من أول حرف فيها، فتنقلب الفقرة العربية التي تبدأ باسم مثل README.md. تصحح الإضافة ذلك بعلامات لا تُرى، في الفقرات والقوائم والجداول. ولا تضع علامة داخل الشيفرة ولا داخل الروابط، ولنسخ نص عربي دون العلامات زر تضيفه الإضافة إلى القائمة التي يفتحها النقر الأيمن على النص المحدد.
+- **سطر العمل.** يعرض بالعربية ما يفعله Claude الآن، ومنه ضغط المحادثة (`Compacting session`)، وملخّص الخطوات المنتهية، مثل `Ran 2 commands, searched code`.
+- **لوحة المساعدة.** يفتحها الأمر &lrm;`/arabic-help`&lrm; بجانب المحادثة، وفيها الأوامر أزرارًا، ومعاني أزرار التطبيق الإنجليزية ومعها كلمات الجلسات السحابية، ولغة ردود Claude. والضغط على أمر يكتبه في مربع الكتابة فقط، ولا يعمل قبل أن ترسله.
 - **المحادثات المفتوحة قبل التثبيت.** اكتب فيها &lrm;`/reload-plugins`&lrm; لتظهر العربية.
-- **على الويب.** تعمل في جلسات Claude Code على الويب الأجزاء نفسها التي في تطبيق سطح المكتب، إن أضفت الإضافة من حسابك. ولا تعمل الإضافات في محادثات claude.ai العادية.
-- **إطار التطبيق.** أزرار التطبيق وشريطه الجانبي لا تصل إليها الإضافات. ويتبع اتجاه الإطار ترتيب اللغات في إعدادات Windows، فيصير من اليمين إن كانت العربية أول لغة فيها.
+- **على الويب.** لا يعرض موقع claude.ai/code ما ترسمه الإضافات. فُتحت فيه يوم &#x2066;2026-12-30&#x2069; محادثة تعمل على الجهاز، فبقي سطر العمل وأسطر الأدوات بالإنجليزية، وكانت أوصاف الأوامر في قائمة &lrm;`/`&lrm; من الموقع نفسه. ولم تُجرَّب الجلسات السحابية، وتقول [بلاغات عامة](https://github.com/anthropics/claude-code/issues/106320) إن الأمر فيها كذلك.<br>لكن الموقع يعرض ما يكتبه Claude نفسه، ومنه وصف كل خطوة يعمل فيها أمر واحد. فإن شغّلت [وصف الخطوات بالعربية](#ردود-claude-بالعربية) ظهرت تلك الأسطر بالعربية هناك أيضًا، وقد جُرّب ذلك في اليوم نفسه.<br>والأمر &lrm;`/arabic-help`&lrm; في قائمة أوامر الموقع. ويطبع معاني أزرار الموقع الإنجليزية مرتبة بحسب مكانها، ومع كلمة `commands` بعده يطبع الأوامر. ولا يقرأ Claude ما يطبعه.<br>وإن جعلت Anthropic الموقع يعرض ما ترسمه الإضافات، فقد تظهر الأجزاء الأخرى دون تغيير في الإضافة. ولا تعمل الإضافات في محادثات claude.ai العادية.
+- **إطار التطبيق.** أزرار التطبيق وشريطه الجانبي لا تصل إليها الإضافات. ويتبع اتجاه الإطار ترتيب اللغات في إعدادات Windows، فيصير من اليمين إن كانت العربية أول لغة فيها. ولم تُجرَّب الإضافة بعد مع إطار يبدأ من اليمين، وقد تظهر فيه كلمات أسطرها بترتيب معكوس. فإن رأيت ذلك فافتح مشكلة.
 
 ### الصور
 
@@ -94,7 +97,7 @@ claude plugin install arabic-ui --marketplace alequab/arabic-in-claude
 
 <div dir="rtl">
 
-**من حسابك على claude.ai.** تصلك الإصدارات الجديدة بعدها تلقائيًا، وتعمل الإضافة في Claude Code على الويب أيضًا، وفي كل طرفية تسجّل الدخول فيها بالحساب نفسه:
+**من حسابك على claude.ai.** تصلك الإصدارات الجديدة تلقائيًا، وتعمل الإضافة في كل طرفية تسجّل الدخول فيها بالحساب نفسه. وإضافتها من حسابك لازمة أيضًا في الجلسات السحابية، ولا يبقى منها هناك إلا [صفحة المساعدة](#في-تطبيق-سطح-المكتب-وعلى-الويب):
 
 1. افتح [صفحة الإضافات](https://claude.ai/customize/plugins)، واختر **Add** ثم **Add marketplace**.
 2. اكتب `alequab/arabic-in-claude`، ثم أضف `arabic-ui` من القائمة.
@@ -125,7 +128,7 @@ claude --plugin-dir mod
 1. اكتب &lrm;`/plugin`&lrm; ثم انتقل إلى **Marketplaces**.
 2. اختر `arabic-in-claude`، ثم **Turn on auto-update**.
 
-بعدها يبحث Claude Code عن الإصدار الجديد في أثناء العمل، ويعمل في الجلسة التالية. ويسري ذلك على تطبيق سطح المكتب في الجهاز نفسه بعد إغلاقه وفتحه. ومن لا يستعمل الطرفية يضيف &lrm;`"autoUpdate": true`&lrm; بعد `source` في مدخل `arabic-in-claude` من `extraKnownMarketplaces` في الملف &lrm;`~/.claude/settings.json`&lrm;.
+بعدها يبحث Claude Code عن الإصدار الجديد في أثناء العمل، ويعمل هذا الإصدار في الجلسة التالية. ويسري ذلك على تطبيق سطح المكتب في الجهاز نفسه بعد إغلاقه وفتحه. ومن لا يستعمل الطرفية يضيف &lrm;`"autoUpdate": true`&lrm; بعد `source` في مدخل `arabic-in-claude` من `extraKnownMarketplaces` في الملف &lrm;`~/.claude/settings.json`&lrm;.
 
 **للتحديث يدويًا** شغّل الأمرين بهذا الترتيب، ثم ابدأ جلسة جديدة:
 
@@ -160,6 +163,28 @@ claude plugin uninstall arabic-ui
 
 <div dir="rtl">
 
+**وصف الخطوات بالعربية.** يكتب Claude وصفًا قصيرًا لكل أمر يشغّله ولكل وكيل يكلّفه، وهو ما يظهر في سطر الخطوة. ليكتبه بالعربية اكتب:
+
+</div>
+
+```text
+/arabic-steps
+```
+
+<div dir="rtl">
+
+يبدأ ذلك في المحادثة نفسها، ويبقى في المحادثات الجديدة على جهازك إلى أن تكتب الأمر مرة أخرى. وهذا هو الموضع الوحيد الذي تضيف فيه الإضافة إلى ما يقرؤه Claude: تعليمة قصيرة في أول كل محادثة.
+
+أما في الجلسات السحابية فيفتح &lrm;`/config`&lrm; صفحة إعدادات الموقع. ولتأتيك الردود بالعربية في الجلسات السحابية، ضع هذا السطر في خانة **Setup script** (البرنامج النصي للإعداد) عند تعديل بيئة التشغيل، وهذه [طريقة مذكورة في توثيق Anthropic](https://code.claude.com/docs/en/cloud-environments#add-personal-preferences-without-committing-to-the-repo). ويسري ذلك على الجلسات الجديدة في تلك البيئة، ويشمل وصف الخطوات:
+
+</div>
+
+```bash
+mkdir -p ~/.claude && echo 'Always reply in Arabic. Also write in Arabic the short description that labels each shell command or agent. Keep code, commit messages, pull requests and issues in their usual language.' >> ~/.claude/CLAUDE.md
+```
+
+<div dir="rtl">
+
 ### ما يبقى بالإنجليزية
 
 - نص طلب الإذن وخياراته: يرسمها Claude Code بنفسه حفظًا للأمان، ولا تستطيع أي إضافة تغييرها. والإضافة تكتفي بشرحها من فوقها، في الطرفية، وقد لا يظهر الشرح في عرض ملء الشاشة.
@@ -168,13 +193,16 @@ claude plugin uninstall arabic-ui
 - أسطر تطبعها بعض الأوامر، مثل &lrm;`/effort`&lrm; و&lrm;`/cd`&lrm;: لا يمرّرها Claude Code إلى الإضافات.
 - أسماء الأوامر: هي ما تكتبه لتشغيل الأوامر.
 - القيم في &lrm;`/config`&lrm;: لا يتيح Claude Code للإضافات تغييرها.
-- عدد الرموز وكلمة Thinking في آخر سطر العمل في تطبيق سطح المكتب: يضيفهما التطبيق بعد ما ترسمه الإضافة.
+- الوقت وعدد الرموز وكلمة Thinking في سطر العمل في تطبيق سطح المكتب: يكتبها التطبيق بنفسه، ولا تعطيه الإضافة إلا الكلمات.
 - النصوص الجديدة بعد تحديث Claude Code: تبقى بالإنجليزية إلى أن تُترجم.
-- أزرار تطبيق سطح المكتب وموقع claude.ai وقوائمهما وبطاقة الإذن فيهما: هي من التطبيق نفسه، ولا تصل إليها الإضافات. ومعاني أكثرها في لوحة المساعدة.
+- سطر العمل وأسطر الأدوات والإشعارات في Claude Code على الويب: لا يعرض الموقع ما ترسمه الإضافات.
+- أزرار تطبيق سطح المكتب وموقع claude.ai وقوائمهما وبطاقة الإذن فيهما: هي من التطبيق أو الموقع نفسه، ولا تصل إليها الإضافات. ومعاني أكثرها في لوحة المساعدة، وفي ما يطبعه &lrm;`/arabic-help`&lrm; حين لا تُفتح لوحة، كما على الويب.
 
 ### المساهمة
 
 النصوص العربية في المجلد [&lrm;`mod/hooks/strings/`&lrm;](mod/hooks/strings)، وكلماتها من مسرد [العربية على GitHub](https://github.com/alequab/arabic-on-github). فإن عرفت كلمة أصح، أو رأيت نصًا مقلوبًا أو باقيًا بالإنجليزية، فافتح مشكلة. وقواعد النصوص في [دليل المساهمة](CONTRIBUTING.md).
+
+**لفحص الكلمات** اكتب &lrm;`/arabic-debug`&lrm;: تُفتح لوحة فيها آخر النصوص التي وصلت إلى الإضافة في الجلسة، وترجمتها كما تظهر، وما بقي بالإنجليزية. ومع نص بعد الأمر، مثل &lrm;`/arabic-debug Ran a command`&lrm;، يُفحص هذا النص وحده. وفي اللوحة زر ينسخ تقريرًا تضعه في المشكلة. راجعه قبل إرساله، فقد تكون فيه أسماء ملفاتك.
 
 وما تقرؤه الإضافة وما تحفظه على جهازك في [سياسة الأمان](SECURITY.md)، وللمشاركة هنا [قواعد السلوك](CODE_OF_CONDUCT.md). والمشروع بترخيص [MIT](LICENSE).
 
@@ -184,7 +212,7 @@ claude plugin uninstall arabic-ui
 
 ### What it does
 
-Claude Code is a program from Anthropic in which you ask Claude to work on your project's files, and its interface is in English. The `arabic-ui` mod shows the text of that interface in Arabic: command descriptions, settings, tips, and error messages. It also shows Arabic messages from right to left, with words, names, and numbers in the right order. It changes only what is drawn on the screen. The text that Claude reads doesn't change.
+Claude Code is a program from Anthropic in which you ask Claude to work on your project's files, and its interface is in English. The `arabic-ui` mod shows the text of that interface in Arabic: command descriptions, settings, tips, and error messages. It also shows Arabic messages from right to left, with words, names, and numbers in the right order. It changes only what is drawn on the screen. The text that Claude reads doesn't change, unless you turn on [step descriptions in Arabic](#claudes-replies-in-arabic).
 
 This is a community mod, not made by Anthropic.
 
@@ -204,6 +232,8 @@ The table shows where the Arabic appears: in the terminal (the program you type 
 | Tips, hints, the closing line with its duration, and the notices under the logo | Yes | No | No |
 | The `/diff` pane | Yes | Not tested yet | Not tested yet |
 
+The table is for sessions that run on your own computer. In cloud sessions, as in Claude Code on the web, most of these parts don't show. What can show there is in the [next section](#in-the-desktop-app-and-on-the-web).
+
 The mod was tried on Windows, with Claude Code 2.1.353 and 2.1.358. It hasn't been tried on macOS and Linux yet.
 
 To open the original help page in English in the terminal, type `/help en`.
@@ -211,10 +241,11 @@ To open the original help page in English in the terminal, type `/help en`.
 ### In the desktop app and on the web
 
 - **Direction.** The app takes a paragraph's direction from its first letter, so an Arabic paragraph that opens with a name such as README.md turns around. The mod corrects this with invisible marks, in paragraphs, lists, and tables. It puts no mark inside code or links. To copy Arabic text without the marks, select it and use the mod's row in the right-click menu.
-- **Help panel.** `/arabic-help` opens it beside the chat. It has the commands as buttons, the meanings of the app's English buttons, and the language of Claude's replies. A press only writes the command in the prompt box, and nothing runs until you send it.
+- **Working line.** It shows in Arabic what Claude is doing now, including the compaction of the chat (`Compacting session`), and the summary of finished steps, such as `Ran 2 commands, searched code`.
+- **Help panel.** `/arabic-help` opens it beside the chat. It has the commands as buttons, the meanings of the app's English buttons along with the words of cloud sessions, and the language of Claude's replies. A press only writes the command in the prompt box, and nothing runs until you send it.
 - **Chats that were open before you installed the mod.** Type `/reload-plugins` in them to see the Arabic.
-- **On the web.** Sessions of Claude Code on the web show the same parts as the desktop app, if you added the mod from your account. Mods don't run in ordinary claude.ai chats.
-- **The app's frame.** Mods don't reach the app's buttons and sidebar. The side that the frame starts from follows the order of the languages in the Windows settings: it starts at the right when Arabic is the first one.
+- **On the web.** The site claude.ai/code doesn't show what mods draw. A chat that runs on a computer was opened there on 2026-12-30: the working line and the tool rows stayed in English, and the descriptions of the commands in the `/` menu were the site's own. Cloud sessions haven't been tried, and [public reports](https://github.com/anthropics/claude-code/issues/106320) say the same of them.<br>But the site does show what Claude itself writes, and that includes the description of each step that runs a single command. With [step descriptions in Arabic](#claudes-replies-in-arabic) turned on, those rows are in Arabic there too, which was tried on the same day.<br>`/arabic-help` is in the site's list of commands. It prints the meanings of the site's English buttons, ordered by place, and with the word `commands` after it, the commands. Claude doesn't read what it prints.<br>If Anthropic makes the site show what mods draw, the other parts may appear without a change to the mod. Mods don't run in ordinary claude.ai chats.
+- **The app's frame.** Mods don't reach the app's buttons and sidebar. The side that the frame starts from follows the order of the languages in the Windows settings: it starts at the right when Arabic is the first one. The mod hasn't been tried with a frame that starts at the right yet, and the words of its own rows may stand in reverse order there. If you see that, open an issue.
 
 ### Pictures
 
@@ -250,7 +281,7 @@ The program asks whether to add this source. Answer with `y`, then choose the in
 claude plugin install arabic-ui --marketplace alequab/arabic-in-claude
 ```
 
-**From your claude.ai account.** You then get new versions automatically. The mod also works in Claude Code on the web, and in every terminal that you sign in to with the same account:
+**From your claude.ai account.** You then get new versions automatically. The mod works in every terminal that you sign in to with the same account. Cloud sessions also need it added from your account, and only the [help page](#in-the-desktop-app-and-on-the-web) is left of it there:
 
 1. Open the [plugins page](https://claude.ai/customize/plugins), and choose **Add**, then **Add marketplace**.
 2. Enter `alequab/arabic-in-claude`, then add `arabic-ui` from the list.
@@ -300,6 +331,20 @@ The language of the replies is a separate setting that the mod doesn't change. T
 /config language=arabic
 ```
 
+**Step descriptions in Arabic.** Claude writes a short description for each command that it runs and each agent that it starts, and the row of the step shows it. To get it in Arabic, type:
+
+```text
+/arabic-steps
+```
+
+It starts in the same conversation, and stays on in new conversations on your computer until you type the command again. This is the only place where the mod adds to what Claude reads: one short instruction at the start of each conversation.
+
+In cloud sessions, `/config` opens the site's settings page instead. To get the replies in Arabic in cloud sessions, put this line in the **Setup script** field when you edit the environment, [a way that Anthropic's docs describe](https://code.claude.com/docs/en/cloud-environments#add-personal-preferences-without-committing-to-the-repo). It applies to new sessions in that environment, and covers the step descriptions too:
+
+```bash
+mkdir -p ~/.claude && echo 'Always reply in Arabic. Also write in Arabic the short description that labels each shell command or agent. Keep code, commit messages, pull requests and issues in their usual language.' >> ~/.claude/CLAUDE.md
+```
+
 ### What stays in English
 
 - The wording and choices of permission prompts: Claude Code draws them itself, for safety, and no mod can change them. The mod only explains above them, in the terminal, and in fullscreen view the explanation may not show.
@@ -308,12 +353,15 @@ The language of the replies is a separate setting that the mod doesn't change. T
 - Lines that some commands print, such as `/effort` and `/cd`: Claude Code doesn't hand them to mods.
 - Command names: they are what you type to run the commands.
 - The values in `/config`: Claude Code gives mods no way to change them.
-- The number of tokens and the word Thinking at the end of the desktop app's working line: the app adds them after what the mod draws.
+- The time, the number of tokens, and the word Thinking in the desktop app's working line: the app writes them itself, and the mod gives it the words alone.
 - New texts after a Claude Code update: they stay in English until they are translated.
-- The buttons, menus, and permission card of the desktop app and of claude.ai: they belong to the app itself, and mods don't reach them. The help panel has the meanings of most of them.
+- The working line, the tool rows, and the notices in Claude Code on the web: the site doesn't show what mods draw.
+- The buttons, menus, and permission card of the desktop app and of claude.ai: they belong to the app or the site itself, and mods don't reach them. The meanings of most of them are in the help panel, and in what `/arabic-help` prints when no panel opens, as on the web.
 
 ### Contributing
 
 The Arabic texts are in the folder [`mod/hooks/strings/`](mod/hooks/strings), and their words come from the glossary of [Arabic on GitHub](https://github.com/alequab/arabic-on-github). If you know a better word, or see a text that shows reversed or stays in English, open an issue. The rules for the texts are in the [contributing guide](CONTRIBUTING.md).
+
+**To look into the words**, type `/arabic-debug`: a panel opens with the latest texts that reached the mod in the session, their Arabic as it appears, and what stayed in English. With a text after the command, as in `/arabic-debug Ran a command`, it checks that text alone. The panel has a button that copies a report for your issue. Read it before you send it, because it can hold the names of your files.
 
 What the mod reads and what it keeps on your computer is in the [security policy](SECURITY.md), and the [code of conduct](CODE_OF_CONDUCT.md) applies here. The work is under the [MIT](LICENSE) license.

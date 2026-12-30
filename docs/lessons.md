@@ -106,3 +106,74 @@ Format:
 - One hook for each event without a matcher in the whole mod. A function that takes `on` may not give a value back. `$` goes into
   another file only through a declared `function`, not through a `const`.
 - Rule: run `claude plugin test` after each small step. The types say nothing of these.
+
+## 2026-12-30: a stand-in that did more than the real thing
+- Problem: the test of Claude Code on the web joined the session as a surface, because the desktop app does. The real site joins
+  as none, so it draws nothing that a mod makes. The README of 0.1.0 promised the parts of the desktop app there, which was wrong.
+- Fix: `code\app.py --surface web` joins as nothing. What is left there is the menu and what `/arabic-help` prints.
+- Rule: before you play a client, read what people report about that client. Never write "works" of a place that nobody has tried.
+
+## 2026-12-30: the desktop app calls every row expanded
+- Problem: a notice kept the app's English label. The Arabic row was for `isExpanded: false`, and the app, which has no ctrl+o,
+  always sends `true`. The test sent `false` and passed.
+- Rule: a test of a row takes its props from a note of the real app, not from the terminal's habits.
+
+## 2026-12-30: the app sums up steps in parts
+- Found: the working line and the closed rows say `Ran 2 commands, searched code`: parts with a comma between them. People quote
+  them in public reports, which gave most of the parts without a look into the app.
+- Fix: each part is found by itself (`deeds` in `strings\steps.ts`). When one part is unknown, the whole line stays in English.
+
+## 2026-12-30: Claude Code writes the mod's name before what a command prints
+- Problem: `arabic-ui: ` came before the Arabic title and turned the line around.
+- Fix: the page starts with an empty line, so the name stands alone.
+
+## 2026-12-30: one look at the real site was worth more than all the reading
+- Problem: three claims about Claude Code on the web came from the docs, from reports and from a stand-in. Two were wrong: that the
+  parts of the app show there, and that the `/` menu shows the mod's descriptions.
+- Fix: at the owner's request the site was opened in their browser. It also writes out the summary of every row, which gave the
+  whole grammar of the working line (`used github 2 times`, `and 2 more actions`, `1 failed`).
+- Rule: ask for one look at the real place before you write about it.
+
+## 2026-12-30: a panel takes no control character
+- Problem: `/arabic-debug` stayed empty in the terminal after `/context`, whose lines carry colour codes. The unit tests had none.
+- Fix: `seen.ts` keeps plain text.
+
+## 2026-12-30: on the web, Claude is the one who can write Arabic
+- Found: claude.ai/code draws every row itself, but a step with one command shows the description that Claude wrote for it. An
+  Arabic description came out as an Arabic row there, with nothing in the browser.
+- Found: the `language` setting tells Claude about replies, explanations and comments, and says nothing of these descriptions.
+- Fix: `/arabic-steps` asks Claude for them, through `prompt.context`. That event comes once for each conversation and again after
+  `/clear` or a compaction, so a change in the middle never makes Claude read everything again. `prompt.compose` would.
+
+## 2026-12-30: `row-reverse` turns around on a page that goes from right to left
+- Found: the mod sets the words of its own rows from the right with `flexDirection="row-reverse"`. On a page with `dir="rtl"` the
+  same setting starts at the left, and «تشغيل أمرين» reads «أمرين تشغيل». Measured in a browser, not in the app.
+- Open: the desktop app turns its frame around when Arabic is the first language of Windows. Whether its rows turn too must be
+  seen by a person there.
+
+## 2026-12-30: the app's own icon is worth more than an Arabic time
+- Problem: to put the time of the working line in Arabic, the mod drew the line itself, with an icon of its own. The owner wants
+  Claude's icon and no other, and the app still wrote its tokens after the line. A line 400 wide only pushed them to the far end,
+  and one of full width left them where they were (seen by the owner).
+- Fix: the mod hands the app the Arabic words, and the app draws its line. The time and the tokens stay in English.
+- Rule: change the words of a drawing before you replace the drawing.
+
+## 2026-12-30: a script that changes texts on a page with React
+- One text can be changed twice before an observer hears of it. The second report then finds the script's own word and takes it for
+  the page's. Fix: collect the changed texts first, then handle each one once.
+- One label can stand in several texts side by side (`18` and ` to reconnect`). They are read together, and the Arabic goes into
+  the first.
+- A test that empties a box which belongs to React breaks React, not the script.
+- A page takes longer to draw than a script to run. Time the script alone, or the browser gets the blame or the praise.
+
+## 2026-12-30: an open part of a phrase took in the next part of the line
+- Problem: `Retrying in 5s · attempt 2/10` came out as «تُعاد المحاولة بعد 5s · attempt 2/10». The `{time}` of the first part reached to
+  the end of the line, so the second part was never read by itself. With another part before it, the line was right.
+- Fix: in `phrase.ts` an open part stops at ` · `, unless the phrase has that sign itself.
+- Rule: test a line of parts with the open part first, not only last.
+
+## 2026-12-30: the desktop app says some things in its own words
+- Found: 8 of the 45 rows of the app's `/` menu describe the command in other words than the terminal does, such as "Set a setting by
+  key" for `/config`, and 4 more are hidden in the terminal. The mod is not affected, because it goes by the command's name. A tool
+  that goes by the text misses them.
+- Rule: "it covers the app" is a claim to count. Take every text that the app gets (`code/app.py`), and compare them one by one.

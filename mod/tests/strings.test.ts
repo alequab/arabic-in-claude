@@ -1,16 +1,18 @@
 import { describe, expect, test } from 'claude-code/testing'
 
 import { appWords } from '../hooks/strings/app'
+import { askingWords } from '../hooks/strings/asking'
 import { offers, panes } from '../hooks/strings/builtins'
 import { commandPhrases, commands } from '../hooks/strings/commands'
 import { config } from '../hooks/strings/config'
+import { debugWords, places } from '../hooks/strings/debug'
 import { errors } from '../hooks/strings/errors'
 import { help } from '../hooks/strings/help'
 import { output } from '../hooks/strings/output'
 import { panel } from '../hooks/strings/panel'
 import * as phrases from '../hooks/strings/phrases'
 import { results, resultWords } from '../hooks/strings/results'
-import { steps } from '../hooks/strings/steps'
+import { deeds, deedsOn, steps, times } from '../hooks/strings/steps'
 import { tips } from '../hooks/strings/tips'
 import { consent, counts, failures, tools } from '../hooks/strings/tools'
 import type { Phrase, Plural } from '../hooks/strings/types'
@@ -27,6 +29,7 @@ const lists: readonly Phrase[] = [
   ...phrases.spinner,
   ...phrases.tasks,
   ...errors,
+  ...deeds,
   ...[commandPhrases, output, results, panes].flatMap(table => Object.values(table).flat()),
 ]
 
@@ -35,6 +38,7 @@ const plurals: readonly Plural[] = [
   phrases.waiting.workflows,
   ...Object.values(counts),
   failures,
+  times,
   ...Object.values(resultWords),
   ...lists.flatMap(phrase => Object.values(phrase.plural ?? {})),
 ]
@@ -52,9 +56,13 @@ const texts: readonly string[] = [
   ...[help.title, help.rest, help.keysTitle, ...help.intro, ...help.keys.map(({ what }) => what)],
   ...help.groups.map(({ title }) => title),
   ...[help.app.description, ...help.app.intro, help.tipsTitle, ...help.tips.map(({ what }) => what)],
-  ...[panel.title, panel.opened, panel.mode, panel.type, panel.told, panel.copy, ...Object.values(panel.sections), ...Object.values(panel.about)],
+  ...[panel.title, panel.opened, panel.mode, panel.type, panel.told, panel.copy, panel.notCopied, panel.page.about, panel.page.more, panel.page.cloud, ...Object.values(panel.sections), ...Object.values(panel.about)],
   ...appWords.flatMap(({ title, words }) => [title, ...words.flatMap(({ ar, what = '' }) => [ar, what])]),
   ...steps.map(({ ar }) => ar),
+  ...Object.values(deedsOn),
+  ...Object.values(places),
+  ...Object.values(askingWords),
+  ...Object.values(debugWords).flatMap(one => (typeof one === 'string' ? [one] : Object.values(one))),
   phrases.interrupted,
 ]
 
@@ -100,7 +108,7 @@ describe('strings', () => {
   test('every command of the help page has a description', async () => {
     const names = help.groups.flatMap(group => group.commands)
 
-    expect(names.filter(name => commands[name] === undefined)).toEqual([])
+    expect(names.filter(name => commands[name] === undefined)).toEqual([askingWords.command, debugWords.command])
     expect(new Set(names).size).toBe(names.length)
   })
 })
