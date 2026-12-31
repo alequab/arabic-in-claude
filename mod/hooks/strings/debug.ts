@@ -49,4 +49,4 @@ export const debugWords = {
 } as const
 
 /** Raised with every release, together with `plugin.json`. `code/check.mjs` compares the two. */
-export const version = '0.2.0'
+export const version = '0.2.1'
