@@ -173,7 +173,21 @@ claude plugin uninstall arabic-ui
 
 <div dir="rtl">
 
-يبدأ ذلك في المحادثة نفسها، ويبقى في المحادثات الجديدة على جهازك إلى أن تكتب الأمر مرة أخرى. وهذا هو الموضع الوحيد الذي تضيف فيه الإضافة إلى ما يقرؤه Claude: تعليمة قصيرة في أول كل محادثة.
+**إيجاز الردود العربية.** يأخذ الرد العربي رموزًا أكثر من الرد الإنجليزي، لأن Claude يقرأ العربية حرفًا حرفًا تقريبًا، ولا تستطيع إضافة أن تغيّر ذلك. ولكي يقول Claude المعلومات نفسها بكلمات أقل، اكتب:
+
+</div>
+
+```text
+/arabic-brief
+```
+
+<div dir="rtl">
+
+في تجربة على عشرة طلبات بنموذج Opus 5.6 ومستوى جهد متوسط، كان الرد العربي قبل الإيجاز يأخذ 163 رمزًا مقابل كل 100 رمز في الرد الإنجليزي، وصار بعده يأخذ 126. وعلى أعلى مستوى للجهد كان يأخذ 151، وصار يأخذ 113. وقرأ الردود العربية نموذج آخر لا يعرف أيّها الموجز. في خمسة تقارير عن العمل وجد في الردود الموجزة كل المعلومات، على المستويين. وفي خمسة أسئلة مفتوحة حملت الردود الموجزة نقاطًا أقل قليلًا: 78% من نقاط الرد الإنجليزي على المستوى المتوسط، مقابل 82% في الردود المعتادة، وعلى أعلى مستوى 69% مقابل 71%. وتأخذ التعليمة 164 رمزًا في أول كل محادثة.
+
+ولهذه الأرقام حدود. فالعينة صغيرة، وقد يختلف الرد الواحد عن المتوسط كثيرًا. وهذه الأرقام للرد الظاهر وحده، دون التفكير الذي يسبقه. على المستوى المتوسط لم يفكّر Claude قبل أي رد من هذه الردود، فبقي التوفير كله. أما على أعلى مستوى فزاد التفكير 186 رمزًا في المتوسط، وهو نحو ما وفّره إيجاز الرد. وقد تكون هذه الزيادة صدفة.
+
+يسري كل من الأمرين في المحادثة التي تكتبه فيها، ويبقى في المحادثات الجديدة على جهازك إلى أن تكتبه مرة أخرى. ولا تزيد الإضافة شيئًا على ما يقرؤه Claude إلا بهذين الأمرين: تعليمة قصيرة لكل منهما في أول كل محادثة.
 
 أما في الجلسات السحابية فيفتح &lrm;`/config`&lrm; صفحة إعدادات الموقع. ولتأتيك الردود بالعربية في الجلسات السحابية، ضع هذا السطر في خانة **Setup script** (البرنامج النصي للإعداد) عند تعديل بيئة التشغيل، وهذه [طريقة مذكورة في توثيق Anthropic](https://code.claude.com/docs/en/cloud-environments#add-personal-preferences-without-committing-to-the-repo). ويسري ذلك على الجلسات الجديدة في تلك البيئة، ويشمل وصف الخطوات:
 
@@ -337,7 +351,17 @@ The language of the replies is a separate setting that the mod doesn't change. T
 /arabic-steps
 ```
 
-It starts in the same conversation, and stays on in new conversations on your computer until you type the command again. This is the only place where the mod adds to what Claude reads: one short instruction at the start of each conversation.
+**Shorter Arabic replies.** An Arabic reply takes more tokens than an English one, because Claude reads Arabic nearly letter by letter, and no mod can change that. To have Claude say the same in fewer words, type:
+
+```text
+/arabic-brief
+```
+
+This was tested with ten requests on Opus 5.6 at medium effort. Without the command, an Arabic reply took 163 tokens for every 100 of the English one. With it, the reply took 126. At the highest effort level it was 151 without the command and 113 with it. Another model read the Arabic replies and didn't know which were the short ones. In five work reports it found every fact in the short ones, at both levels. In five open questions the short ones held slightly fewer points: 78% of the points of the English reply at medium effort, against 82% in the usual Arabic replies, and 69% against 71% at the highest level. The instruction takes 164 tokens at the start of each conversation.
+
+These numbers have limits. The sample is small, and a single reply can differ a lot from the average. They count the reply that you see, without the thinking before it. At medium effort Claude didn't think before any of these replies, so all of the saving stayed. At the highest level the thinking grew by 186 tokens on average, about what the shorter reply saved. That growth may be chance.
+
+Each of the two takes effect in the conversation where you type it, and stays on in new conversations on your computer until you type it again. The mod adds to what Claude reads only through these two commands: one short instruction each, at the start of each conversation.
 
 In cloud sessions, `/config` opens the site's settings page instead. To get the replies in Arabic in cloud sessions, put this line in the **Setup script** field when you edit the environment, [a way that Anthropic's docs describe](https://code.claude.com/docs/en/cloud-environments#add-personal-preferences-without-committing-to-the-repo). It applies to new sessions in that environment, and covers the step descriptions too:
 

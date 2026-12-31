@@ -24,6 +24,7 @@
 - What the desktop app would still show in English: `.tmp\venv\Scripts\python code\app.py --claude <its claude.exe>`
   (add `--surface web` for a cloud session on claude.ai/code, where nothing that a mod draws shows)
 - After a Claude Code update: `code\collect.py`, then `node code\missing.mjs`, `code\app.py` and `code\same_requests.py`.
+  After a change to the instruction of `/arabic-brief`: `node code\tokens.mjs ask` and `answers`, and a blind reader for the points kept.
   New texts show in English until translated.
 
 ## Text rules
@@ -36,8 +37,8 @@
   description has a Latin word only at its end. The reasons are in `docs\lessons.md`.
 - Text with no Arabic stays in English. Never guess: a wrong text is worse than an English one.
 - Never change what a permission prompt asks or how its choices read. The mod only explains above it.
-- Never change what the model reads or what is stored: only `ui.render` and the menus' own events. The one exception is
-  `/arabic-steps` (`hooks\asking.ts`), which is off until the person turns it on.
+- Never change what the model reads or what is stored: only `ui.render` and the menus' own events. The two exceptions are
+  `/arabic-steps` and `/arabic-brief` (`hooks\asking.ts`), which are off until the person turns them on.
 - In the desktop app a mod's own text is laid out from the left, whatever `dir` says. A name goes before the Arabic in the
   text, or each word gets a `Text` of its own in a `row-reverse` box. Direction marks work only in rows that the app draws.
 

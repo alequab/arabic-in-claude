@@ -10,7 +10,7 @@
 
 ## ما تفعله الإضافة وما لا تفعله
 
-- تغيّر نصوص القوائم والأسطر التي يرسمها Claude Code، ومنها لوحة &lrm;`/diff`&lrm;. ولا تغيّر ما يقرؤه النموذج، ولا ما يُحفظ من المحادثة، إلا في حال واحدة: إن شغّلت &lrm;`/arabic-steps`&lrm; أضافت إلى أول كل محادثة تعليمة قصيرة، يطلب نصها من Claude وصف خطوات عمله بالعربية. وتطبع الأوامر &lrm;`/help`&lrm; و&lrm;`/arabic-help`&lrm; و&lrm;`/arabic-debug`&lrm; نصًا عربيًا لا يُرسل إلى النموذج.
+- تغيّر نصوص القوائم والأسطر التي يرسمها Claude Code، ومنها لوحة &lrm;`/diff`&lrm;. ولا تغيّر ما يقرؤه النموذج، ولا ما يُحفظ من المحادثة، إلا بأمرين لا يعملان حتى تكتبهما. يضيف كل منهما إلى أول كل محادثة تعليمة قصيرة: يطلب &lrm;`/arabic-steps`&lrm; من Claude وصف خطوات عمله بالعربية، ويطلب &lrm;`/arabic-brief`&lrm; منه إيجاز ردوده العربية. وتطبع الأوامر &lrm;`/help`&lrm; و&lrm;`/arabic-help`&lrm; و&lrm;`/arabic-debug`&lrm; نصًا عربيًا لا يُرسل إلى النموذج.
 - يبني Claude Code قائمة المهارات التي يقرؤها النموذج من وصف الأوامر نفسه، فتعيد الإضافة إلى هذه القائمة وحدها نصها الإنجليزي كما كان. ويقارن &lrm;`code/same_requests.py`&lrm; كل ما يُرسل إلى النموذج في وجود الإضافة وفي غيابها.
 - تضيف إلى الرسائل العربية عند عرضها علامات اتجاه لا تُرى. لا تُحفظ العلامات مع الرسالة ولا تُرسل، ولا توضع داخل الشيفرة ولا داخل الروابط.
 - تضيف في الطرفية شرحًا فوق طلبات الإذن. لا تغيّر نص الطلب ولا خياراته، ولا تجيب عنه.
@@ -18,7 +18,7 @@
 - تقرأ من إعداداتك إعدادًا واحدًا هو &lrm;`spinnerVerbs`&lrm;، لتُبقي الكلمات التي اخترتها. وتقرأ وضع الأذونات وقائمة الوكلاء العاملين لتعرضهما بالعربية.
 - تقرأ متغير بيئة واحدًا هو &lrm;`CLAUDE_CODE_REMOTE`&lrm;، وعند كتابة &lrm;`/arabic-help`&lrm; فقط، لتعرف أنها في جلسة سحابية.
 - تحتفظ في الذاكرة بآخر 500 نص وصل إليها من Claude Code، مثل أوصاف الأوامر وما تطبعه، ليعرضها الأمر &lrm;`/arabic-debug`&lrm;. وتزول بانتهاء الجلسة، ولا تكتبها الإضافة في ملف، ولا تنسخها إلا إذا ضغطت زر النسخ. وحين لا تُفتح لوحة يطبعها الأمر في المحادثة، فتُحفظ معها.
-- تحفظ شيئين على جهازك: أسماء النصائح التي عُرضت حتى لا تتكرر، وأنها أخبرتك مرة بأمر المساعدة.
+- تحفظ أربعة أشياء على جهازك: أسماء النصائح التي عُرضت، وهل أخبرتك بالأمر &lrm;`/arabic-help`&lrm;، وهل شغّلت &lrm;`/arabic-steps`&lrm;، وهل شغّلت &lrm;`/arabic-brief`&lrm;. والأولان يمنعان التكرار.
 - تنسخ إلى الحافظة شيئًا واحدًا، وعند اختيارك فقط: النص المحدد دون علامات الاتجاه، من القائمة التي يفتحها النقر الأيمن.
 - لا تشغّل أمرًا، ولا تقرأ ملفًا من مشروعك، ولا تكتب ملفًا.
 
@@ -51,8 +51,9 @@ Only the latest version on the default branch, `main`, is fixed.
 ## What the mod does and doesn't do
 
 - It changes the text of the menus and lines that Claude Code draws, the `/diff` pane among them. It doesn't change what
-  the model reads or what is stored of the conversation, with one exception: if you turn on `/arabic-steps`, it adds a short
-  instruction at the start of each conversation, which asks Claude to describe its steps in Arabic. `/help`, `/arabic-help` and `/arabic-debug` print Arabic text, which isn't sent to
+  the model reads or what is stored of the conversation, except through two commands that are off until you type them. Each adds a
+  short instruction at the start of each conversation: `/arabic-steps` asks Claude to describe its steps in Arabic, and
+  `/arabic-brief` asks it to write its Arabic replies in fewer words. `/help`, `/arabic-help` and `/arabic-debug` print Arabic text, which isn't sent to
   the model.
 - Claude Code builds the list of skills that the model reads from the same command descriptions, so the mod puts the
   original English back into that one list. `code/same_requests.py` compares everything that is sent to the model with
@@ -70,8 +71,8 @@ Only the latest version on the default branch, `main`, is fixed.
 - It keeps the last 500 texts that Claude Code handed to it in memory, such as command descriptions and what commands print, to
   show them in `/arabic-debug`. They are gone when the session ends. The mod writes them to no file, and copies them only when
   you press the copy button. When no panel can open, the command prints them in the conversation, and they are kept with it.
-- It keeps two things on your computer: the names of the tips it has shown, so that they don't repeat, and that it has told
-  you once about the help command.
+- It keeps four things on your computer: the names of the tips that were shown, whether it told you about `/arabic-help`,
+  whether you turned on `/arabic-steps`, and whether you turned on `/arabic-brief`. The first two keep it from repeating itself.
 - It copies one thing to the clipboard, and only when you choose it: the selected text without the direction marks, from the
   right-click menu.
 - It runs no command, reads no file of your project, and writes no file.

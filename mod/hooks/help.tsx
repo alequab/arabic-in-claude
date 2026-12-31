@@ -5,7 +5,7 @@ import type { Section } from '../types'
 import { fromRight } from './direction'
 import { own } from './phrase'
 import { appWords } from './strings/app'
-import { askingWords } from './strings/asking'
+import { askingWords, briefWords } from './strings/asking'
 import { commands } from './strings/commands'
 import { debugWords } from './strings/debug'
 import { help } from './strings/help'
@@ -16,7 +16,7 @@ import { sentence } from './words'
 type Group = { title: string; commands: readonly { name: string; what: string }[] }
 
 /** The mod's own commands. Those that the page names stand in its groups. */
-const OWN = new Set<string>([help.app.command, askingWords.command, debugWords.command])
+const OWN = new Set<string>([help.app.command, askingWords.command, briefWords.command, debugWords.command])
 
 /**
  * The commands that this session has, by what they are for.
@@ -107,7 +107,7 @@ export const helps = (on: On) => {
 
   on('session.start', async ($, e, next) => {
     if (e.surface !== 'terminal') await $.command.register({ name: help.app.command, description: help.app.description })
-    await $.command.register({ name: askingWords.command, description: askingWords.description, argumentHint: '[on|off]' })
+    for (const { command, description } of [askingWords, briefWords]) await $.command.register({ name: command, description, argumentHint: '[on|off]' })
     await $.command.register({ name: debugWords.command, description: debugWords.description, argumentHint: debugWords.hint })
 
     return next(e)
@@ -177,9 +177,11 @@ export const helps = (on: On) => {
             <Button key={args} label={label} onPress={() => write($, `/config ${args}`)} />
           ))}
         </Box>,
-        title(askingWords.title),
-        words(askingWords.about, true),
-        <Button key={askingWords.command} label={`/${askingWords.command}`} onPress={() => write($, `/${askingWords.command}`)} />,
+        ...[askingWords, briefWords].flatMap(option => [
+          title(option.title),
+          words(option.about, true),
+          <Button key={option.command} label={`/${option.command}`} onPress={() => write($, `/${option.command}`)} />,
+        ]),
       ],
     }
 

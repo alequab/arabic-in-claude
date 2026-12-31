@@ -24,3 +24,26 @@ export const instruction = [
 /** What Claude reads in a conversation where it is turned off again. */
 export const noInstruction =
   'The user turned Arabic step descriptions off. Ignore the earlier instruction about them, and write these labels as you would without it.'
+
+/** `/arabic-brief`: whether Claude writes its Arabic replies in fewer words. */
+export const briefWords = {
+  command: 'arabic-brief',
+  description: 'إيجاز الردود العربية لتقليل رموزها',
+  on: 'يوجز Claude من الآن ردوده العربية، في هذه المحادثة وفي المحادثات الجديدة على هذا الجهاز. والمطلوب منه أن يقلل الكلمات لا المعلومات.',
+  off: 'توقف إيجاز الردود العربية.',
+  again: 'للتشغيل أو الإيقاف:',
+  title: 'إيجاز الردود العربية',
+  about: 'يأخذ الرد العربي رموزًا أكثر من الإنجليزي. وبهذا الأمر تطلب من Claude أن يقول المعلومات نفسها بكلمات أقل',
+} as const
+
+/** What Claude reads while it is on. Its length counts too, because every conversation begins with it. */
+export const briefInstruction = [
+  'When you reply in Arabic, say what you would otherwise say, no more and no less, in fewer words: each point once, in the',
+  'shortest sentence that is still clear and complete, as a good Arab writer would put it and not as a translation. Save on',
+  'words, never on points. Give every pronoun an obvious noun and every verb its object. Use the Arabic word for a term or a',
+  'unit, and Latin letters for product names and commands. Keep every fact, number, condition, warning and degree of',
+  'certainty. Leave out closing offers and summaries.',
+].join(' ')
+
+/** What Claude reads in a conversation where it is turned off again. */
+export const noBriefInstruction = 'The user turned brief Arabic replies off. Ignore the earlier instruction about them, and reply as you would without it.'

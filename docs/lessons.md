@@ -126,6 +126,9 @@ Format:
 ## 2026-12-30: Claude Code writes the mod's name before what a command prints
 - Problem: `arabic-ui: ` came before the Arabic title and turned the line around.
 - Fix: the page starts with an empty line, so the name stands alone.
+- Seen again the same day: the replies of `/arabic-steps` and `/arabic-brief` had no empty line. The name turned them around, and the
+  word `Claude` split the sentence into two parts in the wrong order. The tests passed. One look at the terminal showed it.
+- Rule: every text that a command prints starts with an empty line, and each new one is looked at once with `code\tui.py`.
 
 ## 2026-12-30: one look at the real site was worth more than all the reading
 - Problem: three claims about Claude Code on the web came from the docs, from reports and from a stand-in. Two were wrong: that the
@@ -177,3 +180,28 @@ Format:
   key" for `/config`, and 4 more are hidden in the terminal. The mod is not affected, because it goes by the command's name. A tool
   that goes by the text misses them.
 - Rule: "it covers the app" is a claim to count. Take every text that the app gets (`code/app.py`), and compare them one by one.
+
+## 2026-12-30: Arabic costs tokens by the letter
+- Found: the tokenizer of the newer Claude models takes nearly one token for each Arabic letter: 4 for `كتاب` and 5 for `مدرسة`, against 1
+  for `book` and `school`. A vowel mark is one token more, and `٢٠٢٦` takes 10 against 4 for `2026`. Arabic in Latin letters saves nothing
+  worth having. No mod can change any of it.
+- Found: the constructions that translated Arabic is known for hardly occur in what Claude writes today: `يقوم بـ` 0 times and `تم` once in
+  2,000 words, in 129 replies of Opus 5.5. An instruction against them would save next to nothing.
+- Found: exact counts need no key. A subagent that runs `cat` on one file in each message grows its next request by that file.
+- Rule: count what Claude really writes before you write a rule against it (`node code\tokens.mjs`).
+
+## 2026-12-30: a shorter reply is easy, a shorter reply that says everything is not
+- Problem: eleven wordings of one instruction were tried. "Two thirds of the words" brought the Arabic below the cost of English, and
+  "no more and no less" to the same cost, and both had dropped points. The token counts showed nothing of it.
+- Problem: the first good wording left pronouns with nothing to point at, verbs with no object, and Latin words that have an Arabic one.
+- Fix: "Save on words, never on points", and one rule for each fault. A reader who doesn't know which reply is which counted the points,
+  and a second one judged the Arabic.
+- Found late: a rule about wording can make Claude think longer. At the highest effort level the first good wording added 1,107 tokens of
+  thinking for each reply (95% range 117 to 2,205). The final one added 186 (-271 to 605), about what its shorter replies saved.
+- Found later still: at medium effort Claude did not think before any of the same ten requests, so the whole saving stayed (1.63 times the
+  English tokens before, 1.26 after). The first test had run at the level of the session, which nobody had chosen for it.
+- Rule: choose the effort level of a test on purpose, start with the one that people use, and never mix two levels in one average.
+- Rule: a change to what Claude is asked is checked in four ways: tokens of the reply, tokens of the thinking, points kept, and the
+  language. One of them alone misleads.
+- Rule: a rule about vowel marks backfires. Told to leave them out, Claude dropped the tanwin too. Told to write tanwin, it wrote
+  «سريعةٌ مؤقتةٌ».

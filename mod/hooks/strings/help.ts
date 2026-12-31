@@ -29,7 +29,7 @@ export const help: {
   groups: [
     { title: 'المحادثة', commands: ['clear', 'compact', 'context', 'resume', 'rewind', 'branch', 'btw', 'rename', 'recap', 'copy', 'export', 'exit'] },
     { title: 'المشروع', commands: ['init', 'memory', 'add-dir', 'cd', 'diff', 'plan', 'goal', 'run', 'verify'] },
-    { title: 'الإعدادات', commands: ['config', 'arabic-steps', 'model', 'effort', 'fast', 'theme', 'color', 'output-style', 'statusline', 'keybindings', 'terminal-setup', 'tui', 'focus', 'scroll-speed', 'voice', 'autocompact', 'update-config'] },
+    { title: 'الإعدادات', commands: ['config', 'arabic-steps', 'arabic-brief', 'model', 'effort', 'fast', 'theme', 'color', 'output-style', 'statusline', 'keybindings', 'terminal-setup', 'tui', 'focus', 'scroll-speed', 'voice', 'autocompact', 'update-config'] },
     { title: 'الأذونات والأمان', commands: ['permissions', 'sandbox', 'auto-mode-setup', 'fewer-permission-prompts', 'privacy-settings', 'security-review'] },
     { title: 'الوكلاء والعمل في الخلفية', commands: ['tasks', 'background', 'fork', 'subtask', 'batch', 'loop', 'schedule', 'workflows', 'list-agents', 'stop', 'deep-research'] },
     { title: 'الشيفرة وGitHub', commands: ['code-review', 'simplify', 'ship', 'steward', 'autofix-pr', 'install-github-app', 'web-setup'] },
@@ -42,6 +42,7 @@ export const help: {
     { key: '/config language=arabic', what: 'أن يرد Claude بالعربية دائمًا، في كل المشاريع' },
     { key: '/config language=english', what: 'أن يرد Claude بالإنجليزية' },
     { key: '/arabic-steps', what: 'أن يصف Claude خطوات عمله بالعربية، أو أن يتوقف عن ذلك' },
+    { key: '/arabic-brief', what: 'أن يوجز Claude ردوده العربية، أو أن يتوقف عن ذلك' },
   ],
   tipsTitle: 'لغة الردود',
   rest: 'أوامر أخرى، ومنها أوامرك ومهاراتك',

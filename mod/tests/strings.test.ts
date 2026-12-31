@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'claude-code/testing'
 
 import { appWords } from '../hooks/strings/app'
-import { askingWords } from '../hooks/strings/asking'
+import { askingWords, briefWords } from '../hooks/strings/asking'
 import { offers, panes } from '../hooks/strings/builtins'
 import { commandPhrases, commands } from '../hooks/strings/commands'
 import { config } from '../hooks/strings/config'
@@ -62,6 +62,7 @@ const texts: readonly string[] = [
   ...Object.values(deedsOn),
   ...Object.values(places),
   ...Object.values(askingWords),
+  ...Object.values(briefWords),
   ...Object.values(debugWords).flatMap(one => (typeof one === 'string' ? [one] : Object.values(one))),
   phrases.interrupted,
 ]
@@ -108,7 +109,7 @@ describe('strings', () => {
   test('every command of the help page has a description', async () => {
     const names = help.groups.flatMap(group => group.commands)
 
-    expect(names.filter(name => commands[name] === undefined)).toEqual([askingWords.command, debugWords.command])
+    expect(names.filter(name => commands[name] === undefined)).toEqual([askingWords.command, briefWords.command, debugWords.command])
     expect(new Set(names).size).toBe(names.length)
   })
 })

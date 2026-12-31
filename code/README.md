@@ -103,6 +103,29 @@ Commands, settings and tips are found by name, so when a new version rewords one
 lists those. Compare the Arabic with the new English, then run `--accept`, which notes the wording in `english.json` as
 fingerprints, without the texts.
 
+## tokens.mjs: how many tokens Arabic and English take
+
+    node code\tokens.mjs
+    node code\tokens.mjs ask
+    node code\tokens.mjs answers
+    node code\tokens.mjs files <agent>
+
+It needs no key and calls no model. Every number is one that Claude Code has already written in its transcripts, and it prints
+numbers alone, never a text of a chat. It needs Node 24 or newer.
+
+- With no word after it, it reads the replies in the chats of this computer and prints the tokens a word and a letter take, by
+  model and language. It leaves out what subagents wrote. A number after it reads that many of the newest transcripts.
+- `ask` prints the prompts of the test: each question of `tokens.json` in English, in Arabic, and in Arabic with the instruction
+  of `/arabic-brief`. Give each one to a subagent of its own in Claude Code (Agent tool, `subagent_type` Explore, which reads no
+  `CLAUDE.md`). `answers` then finds those subagents by their prompt and prints what each reply took against the English one, and
+  how much Claude thought before it, with one table for each effort level. A subagent runs at the level of the session, or at the one
+  that you name when you start it. The level changes how much Claude thinks a lot.
+- `files` gives the exact size of a text. Let a subagent run `cat` on one file in each message. Its next request grows by that
+  file, so the difference is the file's tokens. The same file gives the same number each time.
+
+After a change to the instruction, let a reader who doesn't know which reply is which count the points of the English reply that
+each Arabic reply holds. A wording that saves tokens by dropping points looks just as good in the numbers of this tool.
+
 ## same_requests.py: does Claude read the same?
 
     .tmp\venv\Scripts\python code\same_requests.py [--claude <program>]

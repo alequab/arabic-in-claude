@@ -74,11 +74,11 @@ describe('help', () => {
   test('only an app, which has no /help, gets a command for it', async ($, on) => {
     const seen = app(on)
     await $.session.start({ cwd: 'C:/sample', surface: 'terminal', isInteractive: true })
-    // These two are for every place.
-    expect(seen.registered).toEqual(['arabic-steps', 'arabic-debug'])
+    // These three are for every place.
+    expect(seen.registered).toEqual(['arabic-steps', 'arabic-brief', 'arabic-debug'])
     await $.session.start({ cwd: 'C:/sample', surface: null, isInteractive: false })
 
-    expect(seen.registered.slice(2).sort()).toEqual(['arabic-debug', 'arabic-help', 'arabic-steps'])
+    expect(seen.registered.slice(3).sort()).toEqual(['arabic-brief', 'arabic-debug', 'arabic-help', 'arabic-steps'])
   })
 
   test('an app is told once of the command', async ($, on) => {

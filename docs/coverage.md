@@ -84,7 +84,7 @@ Each one is `on('ui.render', { component: '<name>' }, hook)`.
 | `agent.spawn`, `agent.report` | A task's short description, an agent's report | T D V M | should not | Both are the model's text, and the model reads the report. |
 | `prompt.submit`, `prompt.fill`, `prompt.edit`, `prompt.change` | The person's own prompt | T D V M | should not | It is the person's text. |
 | `prompt.section`, `prompt.compose`, `prompt.attachment`, `skill.prompt`, `tool.describe`, `attribution.text` | Mostly nothing. The last one lands in commits | none | should not | The model reads them. |
-| `prompt.context` | What a conversation begins with for Claude | none | with care | The model reads it, so the mod adds to it only after the person typed `/arabic-steps`. Then one block asks Claude to label its steps in Arabic, and those labels show everywhere, also on claude.ai/code (seen on 2026-12-30). It is asked once for each conversation, and again after `/clear` or a compaction. Tested. |
+| `prompt.context` | What a conversation begins with for Claude | none | with care | The model reads it, so the mod adds to it only after the person typed `/arabic-steps` or `/arabic-brief`. The first adds a block that asks Claude to label its steps in Arabic, and those labels show everywhere, also on claude.ai/code (seen on 2026-12-30). The second adds one that asks for Arabic replies in fewer words. It is asked once for each conversation, and again after `/clear` or a compaction. Tested. |
 | `tool.call`, `tool.check`, `tool.judge`, `tool.run` | The reason in a permission prompt, a refusal, a result | T D V M | should not | They decide permissions, and the model reads the texts. |
 
 ## Calls on `$` that carry text
